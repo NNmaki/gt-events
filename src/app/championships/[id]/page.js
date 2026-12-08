@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import {
+  getChampionship,
+  getStandings,
+  getChampionshipTournaments,
+} from "@/lib/queries/championships";
+import { formatDateTime } from "@/lib/format";
+import StandingsTable from "@/components/StandingsTable";
+import StatusBadge from "@/components/StatusBadge";
+import styles from "./page.module.css";
+
+// Tournament list as a simple section; used for both groups below
+function TournamentList({ title, tournaments }) {
+  return (
+    <section className={styles.section}>
+      <h2>{title}</h2>
+      {tournaments.length === 0 ? (
+        <p className={styles.empty}>Nothing here yet.</p>
+      ) : (
+        <ul className={styles.list}>
+          {tournaments.map((t) => (
+            <li key={t.id}>
+              <Link href={`/tournaments/${t.id}`} className={styles.item}>
+                <span className={styles.itemName}>{t.name}</span>
+                <span className={styles.itemMeta}>
+                  {formatDateTime(t.scheduled_at)} · {t.event_count} races
+                </span>
+                <StatusBadge status={t.status} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+async function ChampionshipContent({ params }) {
+  // Data is fetched on every request, not at build time
+  await connection();
+
+  const { id } = await params;
+  const championshipId = Number(id);
+  if (!Number.isInteger(championshipId)) notFound();
+
+  const championship = await getChampionship(championshipId);
+  if (!championship) notFound();
+
+  // Run the independent queries in parallel
+  const [standings, tournaments] = await Promise.all([
+    getStandings(championshipId),
+    getChampionshipTournaments(championshipId),
+  ]);
+
+  const upcoming = tournaments.filter((t) => t.status !== "finished");
+  const finished = tournaments.filter((t) => t.status === "finished");
+
+  return (
+    <>
+      <div className={styles.titleRow}>
+        <h1>{championship.name}</h1>
+        <StatusBadge status={championship.status} />
+      </div>
+
+      <section className={styles.section}>
+        <h2>Standings</h2>
+        <StandingsTable standings={standings} />
+      </section>
+
+      <TournamentList title="Upcoming and ongoing tournaments" tournaments={upcoming} />
+      <TournamentList title="Finished tournaments" tournaments={finished} />
+    </>
+  );
+}
+
+export default function ChampionshipPage({ params }) {
+  return (
+    <main>
+      <Suspense fallback={<p>Loading...</p>}>
+        <ChampionshipContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
