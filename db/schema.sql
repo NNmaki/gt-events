@@ -44,7 +44,8 @@ CREATE TABLE weekly_tournament (
   championship_id INT UNSIGNED NOT NULL,
   name            VARCHAR(100) NOT NULL,
   status          ENUM('planned','active','finished') NOT NULL DEFAULT 'planned',
-  started_at      DATETIME NULL,
+  scheduled_at    DATETIME NULL,
+  started_at      DATETIME NULL,  
   ended_at        DATETIME NULL,
   created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (championship_id) REFERENCES championship(id) ON DELETE CASCADE
@@ -56,6 +57,7 @@ CREATE TABLE weekly_event (
   name                 VARCHAR(100) NOT NULL,
   sort_order           TINYINT UNSIGNED NOT NULL,
   status               ENUM('planned','active','finished') NOT NULL DEFAULT 'planned',
+  scheduled_at         DATETIME NULL,
   started_at           DATETIME NULL,
   ended_at             DATETIME NULL,
   UNIQUE (weekly_tournament_id, sort_order),

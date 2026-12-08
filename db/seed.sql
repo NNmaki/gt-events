@@ -1,0 +1,56 @@
+-- Run after schema.sql (tables must be empty)
+
+INSERT INTO participant (id, name, psn_name, nationality) VALUES
+  (1, 'Mika Virtanen',  'mika_v_racing', 'FI'),
+  (2, 'Takumi Sato',    'takumi_gt',     'JP'),
+  (3, 'Luca Rossi',     'lrossi_monza',  'IT'),
+  (4, 'Emma Johansson', 'emma_j_se',     'SE'),
+  (5, 'Jack Miller',    'jmiller_uk',    'GB'),
+  (6, 'Sofia Müller',   'sofia_m_de',    'DE'),
+  (7, 'Antti Korhonen', 'antti_k87',     'FI'),
+  (8, 'Pierre Dubois',  'pdubois_fr',    'FR');
+
+INSERT INTO championship (id, name, status, participation_points, started_at) VALUES
+  (1, 'January2026 Championship', 'active', 1, '2026-01-05 18:00:00');
+
+INSERT INTO scoring_rule (championship_id, scope, position, points) VALUES
+  (1, 'event', 1, 5), (1, 'event', 2, 4), (1, 'event', 3, 3),
+  (1, 'event', 4, 2), (1, 'event', 5, 1),
+  (1, 'tournament', 1, 5), (1, 'tournament', 2, 3), (1, 'tournament', 3, 1);
+
+INSERT INTO weekly_tournament
+  (id, championship_id, name, status, scheduled_at, started_at, ended_at) VALUES
+  (1, 1, 'Weekly Tournament 1st', 'finished', '2026-01-05 18:00:00', '2026-01-05 18:00:00', '2026-01-05 20:30:00'),
+  (2, 1, 'Weekly Tournament 2nd', 'active',   '2026-01-12 18:00:00', '2026-01-12 18:00:00', NULL),
+  (3, 1, 'Weekly Tournament 3rd', 'planned',  '2026-01-19 18:00:00', NULL, NULL),
+  (4, 1, 'Weekly Tournament 4th', 'planned',  '2026-01-26 18:00:00', NULL, NULL);
+
+INSERT INTO weekly_event
+  (id, weekly_tournament_id, name, sort_order, status, scheduled_at, started_at, ended_at) VALUES
+  (1,  1, 'Suzuka',          1, 'finished', '2026-01-05 18:00:00', '2026-01-05 18:00:00', '2026-01-05 18:45:00'),
+  (2,  1, 'Monza',           2, 'finished', '2026-01-05 19:00:00', '2026-01-05 19:00:00', '2026-01-05 19:45:00'),
+  (3,  1, 'Interlagos',      3, 'finished', '2026-01-05 19:45:00', '2026-01-05 19:45:00', '2026-01-05 20:30:00'),
+  (4,  2, 'Spa',             1, 'active',   '2026-01-12 18:00:00', '2026-01-12 18:00:00', NULL),
+  (5,  2, 'Nürburgring',     2, 'planned',  '2026-01-12 19:00:00', NULL, NULL),
+  (6,  2, 'Laguna Seca',     3, 'planned',  '2026-01-12 19:45:00', NULL, NULL),
+  (7,  3, 'Red Bull Ring',   1, 'planned',  '2026-01-19 18:00:00', NULL, NULL),
+  (8,  3, 'Fuji',            2, 'planned',  '2026-01-19 19:00:00', NULL, NULL),
+  (9,  3, 'Brands Hatch',    3, 'planned',  '2026-01-19 19:45:00', NULL, NULL),
+  (10, 4, 'Daytona',         1, 'planned',  '2026-01-26 18:00:00', NULL, NULL),
+  (11, 4, 'Bathurst',        2, 'planned',  '2026-01-26 18:45:00', NULL, NULL),
+  (12, 4, 'Le Mans',         3, 'planned',  '2026-01-26 19:30:00', NULL, NULL),
+  (13, 4, 'Autodromo Nazionale Monza', 4, 'planned', '2026-01-26 20:15:00', NULL, NULL);
+
+-- Tournament 1: all 8 entered, tournament 2: five
+INSERT INTO tournament_entry (weekly_tournament_id, participant_id) VALUES
+  (1,1),(1,2),(1,3),(1,4),(1,5),(1,6),(1,7),(1,8),
+  (2,1),(2,2),(2,3),(2,4),(2,5);
+
+-- (weekly_event_id, participant_id, position)
+INSERT INTO event_result (weekly_event_id, participant_id, position) VALUES
+  (1,2,1),(1,1,2),(1,3,3),(1,5,4),(1,4,5),(1,6,6),(1,7,7),(1,8,8),
+  (2,1,1),(2,2,2),(2,5,3),(2,3,4),(2,6,5),(2,4,6),(2,8,7),
+  (3,2,1),(3,3,2),(3,1,3),(3,4,4),(3,5,5),(3,7,6),(3,6,7),(3,8,8);
+
+INSERT INTO tournament_result (weekly_tournament_id, participant_id, position) VALUES
+  (1,2,1),(1,1,2),(1,3,3);
