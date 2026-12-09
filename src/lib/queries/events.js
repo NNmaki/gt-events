@@ -35,3 +35,20 @@ export async function getEventResults(eventId) {
   );
   return rows;
 }
+
+// All races across all tournaments in chronological order,
+// with tournament name and the winner if results exist
+export async function getAllEvents() {
+  const [rows] = await pool.query(
+    `SELECT we.id, we.name, we.sort_order, we.status, we.scheduled_at,
+            wt.id AS tournament_id, wt.name AS tournament_name,
+            (SELECT p.name
+               FROM event_result er
+               JOIN participant p ON p.id = er.participant_id
+              WHERE er.weekly_event_id = we.id AND er.position = 1) AS winner_name
+     FROM weekly_event we
+     JOIN weekly_tournament wt ON wt.id = we.weekly_tournament_id
+     ORDER BY we.scheduled_at, we.id`
+  );
+  return rows;
+}
