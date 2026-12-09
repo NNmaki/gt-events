@@ -88,3 +88,16 @@ export async function getAllChampionships() {
   );
   return rows;
 }
+
+// The currently ongoing championship, or null if there is none.
+// If several are active by mistake, the most recently started one wins.
+export async function getActiveChampionship() {
+  const [rows] = await pool.query(
+    `SELECT id, name, status, started_at, ended_at
+     FROM championship
+     WHERE status = 'active'
+     ORDER BY started_at DESC, id DESC
+     LIMIT 1`
+  );
+  return rows[0] ?? null;
+}

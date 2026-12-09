@@ -1,0 +1,54 @@
+.empty {
+  color: var(--color-muted);
+}
+
+.hero {
+  display: block;
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+.hero:hover {
+  background: var(--color-border);
+}
+
+.heroTop {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.heroMeta {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.heroTitle {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.75rem;
+}
+
+.heroCta {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.section {
+  margin-top: 2rem;
+}
+
+.more {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+}
+
+.inlineLink {
+  color: var(--color-accent);
+}
+
+.inlineLink:hover {
+  text-decoration: underline;
+}
