@@ -59,3 +59,18 @@ export async function getTournamentEntries(tournamentId) {
   );
   return rows;
 }
+
+// All tournaments across all championships, with championship name and race count.
+// Grouping by status and ordering is done in the page.
+export async function getAllTournaments() {
+  const [rows] = await pool.query(
+    `SELECT wt.id, wt.name, wt.status, wt.scheduled_at,
+            wt.championship_id, c.name AS championship_name,
+            (SELECT COUNT(*) FROM weekly_event we
+              WHERE we.weekly_tournament_id = wt.id) AS event_count
+     FROM weekly_tournament wt
+     JOIN championship c ON c.id = wt.championship_id
+     ORDER BY wt.scheduled_at, wt.id`
+  );
+  return rows;
+}

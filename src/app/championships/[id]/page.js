@@ -1,4 +1,4 @@
-import Link from "next/link";
+// import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -7,36 +7,43 @@ import {
   getStandings,
   getChampionshipTournaments,
 } from "@/lib/queries/championships";
-import { formatDateTime } from "@/lib/format";
+// import { formatDateTime } from "@/lib/format";
 import StandingsTable from "@/components/StandingsTable";
 import StatusBadge from "@/components/StatusBadge";
 import styles from "./page.module.css";
 
+// Lisataan importti tournamentilisto komponentista
+import TournamentList from "@/components/TournamentList";
+
+
+
+// Poistettu testifunktio
+
 // Tournament list as a simple section; used for both groups below
-function TournamentList({ title, tournaments }) {
-  return (
-    <section className={styles.section}>
-      <h2>{title}</h2>
-      {tournaments.length === 0 ? (
-        <p className={styles.empty}>Nothing here yet.</p>
-      ) : (
-        <ul className={styles.list}>
-          {tournaments.map((t) => (
-            <li key={t.id}>
-              <Link href={`/tournaments/${t.id}`} className={styles.item}>
-                <span className={styles.itemName}>{t.name}</span>
-                <span className={styles.itemMeta}>
-                  {formatDateTime(t.scheduled_at)} · {t.event_count} races
-                </span>
-                <StatusBadge status={t.status} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
+// function TournamentList({ title, tournaments }) {
+//   return (
+//     <section className={styles.section}>
+//       <h2>{title}</h2>
+//       {tournaments.length === 0 ? (
+//         <p className={styles.empty}>Nothing here yet.</p>
+//       ) : (
+//         <ul className={styles.list}>
+//           {tournaments.map((t) => (
+//             <li key={t.id}>
+//               <Link href={`/tournaments/${t.id}`} className={styles.item}>
+//                 <span className={styles.itemName}>{t.name}</span>
+//                 <span className={styles.itemMeta}>
+//                   {formatDateTime(t.scheduled_at)} · {t.event_count} races
+//                 </span>
+//                 <StatusBadge status={t.status} />
+//               </Link>
+//             </li>
+//           ))}
+//         </ul>
+//       )}
+//     </section>
+//   );
+// }
 
 async function ChampionshipContent({ params }) {
   // Data is fetched on every request, not at build time
