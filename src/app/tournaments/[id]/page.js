@@ -1,0 +1,124 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import {
+  getTournament,
+  getTournamentEvents,
+  getTournamentResults,
+  getTournamentEntries,
+} from "@/lib/queries/tournaments";
+import { formatDateTime } from "@/lib/format";
+import StatusBadge from "@/components/StatusBadge";
+import styles from "./page.module.css";
+
+async function TournamentContent({ params }) {
+  // Data is fetched on every request, not at build time
+  await connection();
+
+  const { id } = await params;
+  const tournamentId = Number(id);
+  if (!Number.isInteger(tournamentId)) notFound();
+
+  const tournament = await getTournament(tournamentId);
+  if (!tournament) notFound();
+
+  // Run the independent queries in parallel
+  const [events, results, entries] = await Promise.all([
+    getTournamentEvents(tournamentId),
+    getTournamentResults(tournamentId),
+    getTournamentEntries(tournamentId),
+  ]);
+
+  return (
+    <>
+      <p className={styles.breadcrumb}>
+        <Link href={`/championships/${tournament.championship_id}`}>
+          {tournament.championship_name}
+        </Link>
+      </p>
+
+      <div className={styles.titleRow}>
+        <h1>{tournament.name}</h1>
+        <StatusBadge status={tournament.status} />
+      </div>
+      <p className={styles.meta}>{formatDateTime(tournament.scheduled_at)}</p>
+
+      <section className={styles.section}>
+        <h2>Races</h2>
+        <ul className={styles.list}>
+          {events.map((event) => (
+            <li key={event.id}>
+              <Link href={`/races/${event.id}`} className={styles.item}>
+                <span className={styles.order}>{event.sort_order}</span>
+                <span className={styles.itemName}>{event.name}</span>
+                <span className={styles.itemMeta}>
+                  {event.winner_name
+                    ? `Winner: ${event.winner_name}`
+                    : formatDateTime(event.scheduled_at)}
+                </span>
+                <StatusBadge status={event.status} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Tournament result</h2>
+        {results.length === 0 ? (
+          <p className={styles.empty}>No results yet.</p>
+        ) : (
+          <div className={styles.tableWrapper}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Driver</th>
+                  <th className={styles.num}>Points</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.position}</td>
+                    <td>
+                      {row.name}{" "}
+                      <span className={styles.muted}>{row.nationality}</span>
+                    </td>
+                    <td className={styles.num}>{row.points}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className={styles.section}>
+        <h2>Entered drivers ({entries.length})</h2>
+        {entries.length === 0 ? (
+          <p className={styles.empty}>No drivers entered yet.</p>
+        ) : (
+          <ul className={styles.chips}>
+            {entries.map((driver) => (
+              <li key={driver.id} className={styles.chip}>
+                {driver.name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}
+
+export default function TournamentPage({ params }) {
+  return (
+    <main>
+      <Suspense fallback={<p>Loading...</p>}>
+        <TournamentContent params={params} />
+      </Suspense>
+    </main>
+  );
+}

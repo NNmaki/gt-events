@@ -1,0 +1,61 @@
+import { pool } from "@/lib/db";
+
+// Returns one tournament (with its championship name) or null
+export async function getTournament(id) {
+  const [rows] = await pool.query(
+    `SELECT wt.id, wt.name, wt.status, wt.scheduled_at, wt.started_at, wt.ended_at,
+            wt.championship_id, c.name AS championship_name
+     FROM weekly_tournament wt
+     JOIN championship c ON c.id = wt.championship_id
+     WHERE wt.id = :id`,
+    { id }
+  );
+  return rows[0] ?? null;
+}
+
+// The 3-5 races of a tournament in running order, with the winner if known
+export async function getTournamentEvents(tournamentId) {
+  const [rows] = await pool.query(
+    `SELECT we.id, we.name, we.sort_order, we.status, we.scheduled_at,
+            (SELECT p.name
+               FROM event_result er
+               JOIN participant p ON p.id = er.participant_id
+              WHERE er.weekly_event_id = we.id AND er.position = 1) AS winner_name
+     FROM weekly_event we
+     WHERE we.weekly_tournament_id = :tid
+     ORDER BY we.sort_order`,
+    { tid: tournamentId }
+  );
+  return rows;
+}
+
+// Final tournament placements with the points they are worth
+export async function getTournamentResults(tournamentId) {
+  const [rows] = await pool.query(
+    `SELECT tr.position, p.id, p.name, p.psn_name, p.nationality,
+            COALESCE(sr.points, 0) AS points
+     FROM tournament_result tr
+     JOIN participant p        ON p.id = tr.participant_id
+     JOIN weekly_tournament wt ON wt.id = tr.weekly_tournament_id
+     LEFT JOIN scoring_rule sr ON sr.championship_id = wt.championship_id
+                              AND sr.scope = 'tournament'
+                              AND sr.position = tr.position
+     WHERE tr.weekly_tournament_id = :tid
+     ORDER BY tr.position`,
+    { tid: tournamentId }
+  );
+  return rows;
+}
+
+// Drivers entered in the tournament
+export async function getTournamentEntries(tournamentId) {
+  const [rows] = await pool.query(
+    `SELECT p.id, p.name, p.psn_name, p.nationality
+     FROM tournament_entry te
+     JOIN participant p ON p.id = te.participant_id
+     WHERE te.weekly_tournament_id = :tid
+     ORDER BY p.name`,
+    { tid: tournamentId }
+  );
+  return rows;
+}
