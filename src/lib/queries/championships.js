@@ -75,3 +75,16 @@ export async function getChampionshipTournaments(championshipId) {
   );
   return rows;
 }
+
+// All championships with the number of tournaments in each.
+// Grouping by status is done in the page.
+export async function getAllChampionships() {
+  const [rows] = await pool.query(
+    `SELECT c.id, c.name, c.status, c.started_at, c.ended_at,
+            (SELECT COUNT(*) FROM weekly_tournament wt
+              WHERE wt.championship_id = c.id) AS tournament_count
+     FROM championship c
+     ORDER BY c.started_at, c.id`
+  );
+  return rows;
+}

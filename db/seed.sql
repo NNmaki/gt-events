@@ -54,3 +54,16 @@ INSERT INTO event_result (weekly_event_id, participant_id, position) VALUES
 
 INSERT INTO tournament_result (weekly_tournament_id, participant_id, position) VALUES
   (1,2,1),(1,1,2),(1,3,3);
+
+-- Extra championships for testing the list page
+INSERT INTO championship (id, name, status, participation_points, started_at, ended_at) VALUES
+  (2, 'November2025 Championship', 'finished', 1, '2025-11-03 18:00:00', '2025-12-29 21:00:00'),
+  (3, 'March2026 Championship',    'planned',  1, NULL, NULL);
+
+INSERT INTO scoring_rule (championship_id, scope, position, points) VALUES
+  (2, 'event', 1, 5), (2, 'event', 2, 4), (2, 'event', 3, 3),
+  (2, 'event', 4, 2), (2, 'event', 5, 1),
+  (2, 'tournament', 1, 5), (2, 'tournament', 2, 3), (2, 'tournament', 3, 1),
+  (3, 'event', 1, 5), (3, 'event', 2, 4), (3, 'event', 3, 3),
+  (3, 'event', 4, 2), (3, 'event', 5, 1),
+  (3, 'tournament', 1, 5), (3, 'tournament', 2, 3), (3, 'tournament', 3, 1);
