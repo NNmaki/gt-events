@@ -1,0 +1,89 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { getEvent, getEventResults } from "@/lib/queries/events";
+import { formatDateTime } from "@/lib/format";
+import StatusBadge from "@/components/StatusBadge";
+import styles from "./page.module.css";
+
+async function RaceContent({ params }) {
+  // Data is fetched on every request, not at build time
+  await connection();
+
+  const { id } = await params;
+  const eventId = Number(id);
+  if (!Number.isInteger(eventId)) notFound();
+
+  const event = await getEvent(eventId);
+  if (!event) notFound();
+
+  const results = await getEventResults(eventId);
+
+  return (
+    <>
+      <p className={styles.breadcrumb}>
+        <Link href={`/championships/${event.championship_id}`}>
+          {event.championship_name}
+        </Link>
+        {" / "}
+        <Link href={`/tournaments/${event.tournament_id}`}>
+          {event.tournament_name}
+        </Link>
+      </p>
+
+      <div className={styles.titleRow}>
+        <h1>{event.name}</h1>
+        <StatusBadge status={event.status} />
+      </div>
+      <p className={styles.meta}>
+        Race {event.sort_order} · {formatDateTime(event.scheduled_at)}
+      </p>
+
+      <section className={styles.section}>
+        <h2>Results</h2>
+        {results.length === 0 ? (
+          <p className={styles.empty}>No results yet.</p>
+        ) : (
+          <div className={styles.tableWrapper}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Driver</th>
+                  <th>PSN</th>
+                  <th className={styles.num}>Points</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.position}</td>
+                    <td>
+                      {row.name}{" "}
+                      <span className={styles.muted}>{row.nationality}</span>
+                    </td>
+                    <td className={styles.muted}>{row.psn_name}</td>
+                    <td className={`${styles.num} ${styles.points}`}>
+                      {row.points}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
+
+export default function RacePage({ params }) {
+  return (
+    <main>
+      <Suspense fallback={<p>Loading...</p>}>
+        <RaceContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
