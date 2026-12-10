@@ -7,9 +7,15 @@ import { formatDateTime } from "@/lib/format";
 import StatusBadge from "@/components/StatusBadge";
 import styles from "./page.module.css";
 
+import { getSession } from "@/lib/session";
+import StatusButton from "@/components/StatusButton";
+
+
 async function RaceContent({ params }) {
   // Data is fetched on every request, not at build time
   await connection();
+
+  const session = await getSession();
 
   const { id } = await params;
   const eventId = Number(id);
@@ -36,6 +42,12 @@ async function RaceContent({ params }) {
         <h1>{event.name}</h1>
         <StatusBadge status={event.status} />
       </div>
+
+      {session && (
+        <StatusButton entity="race" id={event.id} status={event.status} />
+      )}
+
+
       <p className={styles.meta}>
         Race {event.sort_order} · {formatDateTime(event.scheduled_at)}
       </p>

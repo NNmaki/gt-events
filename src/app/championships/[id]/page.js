@@ -15,6 +15,10 @@ import styles from "./page.module.css";
 // Lisataan importti tournamentilisto komponentista
 import TournamentList from "@/components/TournamentList";
 
+import { getSession } from "@/lib/session";
+import StatusButton from "@/components/StatusButton";
+
+
 
 
 // Poistettu testifunktio
@@ -49,6 +53,8 @@ async function ChampionshipContent({ params }) {
   // Data is fetched on every request, not at build time
   await connection();
 
+  const session = await getSession();
+
   const { id } = await params;
   const championshipId = Number(id);
   if (!Number.isInteger(championshipId)) notFound();
@@ -71,6 +77,14 @@ async function ChampionshipContent({ params }) {
         <h1>{championship.name}</h1>
         <StatusBadge status={championship.status} />
       </div>
+
+      {session && (
+      <StatusButton
+          entity="championship"
+          id={championship.id}
+          status={championship.status}
+        />
+      )}
 
       <section className={styles.section}>
         <h2>Standings</h2>

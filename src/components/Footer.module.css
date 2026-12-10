@@ -15,3 +15,24 @@
 .admin:hover {
   color: var(--color-text);
 }
+
+.adminForm {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.signOut {
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  font: inherit;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+}
+
+.signOut:hover {
+  color: var(--color-text);
+  border-color: var(--color-muted);
+}

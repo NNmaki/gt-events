@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import AdminLinks from "./AdminLinks";
 import styles from "./Footer.module.css";
 
 export default function Footer() {
@@ -7,9 +9,15 @@ export default function Footer() {
       <div className={styles.inner}>
         <span>GT Events — a practice project</span>
         {/* Small admin entry point, not part of the main navigation */}
-        <Link href="/login" className={styles.admin}>
-          Admin
-        </Link>
+        <Suspense
+          fallback={
+            <Link href="/login" className={styles.admin}>
+              Admin
+            </Link>
+          }
+        >
+          <AdminLinks />
+        </Suspense>
       </div>
     </footer>
   );

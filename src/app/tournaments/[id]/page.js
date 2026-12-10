@@ -12,9 +12,15 @@ import { formatDateTime } from "@/lib/format";
 import StatusBadge from "@/components/StatusBadge";
 import styles from "./page.module.css";
 
+import { getSession } from "@/lib/session";
+import StatusButton from "@/components/StatusButton";
+
+
 async function TournamentContent({ params }) {
   // Data is fetched on every request, not at build time
   await connection();
+
+  const session = await getSession();
 
   const { id } = await params;
   const tournamentId = Number(id);
@@ -42,6 +48,15 @@ async function TournamentContent({ params }) {
         <h1>{tournament.name}</h1>
         <StatusBadge status={tournament.status} />
       </div>
+
+      {session && (
+        <StatusButton
+          entity="tournament"
+          id={tournament.id}
+          status={tournament.status}
+        />
+      )}
+      
       <p className={styles.meta}>{formatDateTime(tournament.scheduled_at)}</p>
 
       <section className={styles.section}>
