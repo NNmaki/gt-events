@@ -1,0 +1,86 @@
+.wrapper {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 600px;
+}
+
+.wrapper h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.empty,
+.muted {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.name {
+  flex: 1;
+}
+
+.remove {
+  padding: 0.25rem 0.7rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.remove:hover {
+  color: var(--color-text);
+  border-color: var(--color-muted);
+}
+
+.addForm {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.add {
+  justify-self: start;
+  padding: 0.5rem 1rem;
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

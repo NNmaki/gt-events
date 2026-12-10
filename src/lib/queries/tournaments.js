@@ -79,24 +79,41 @@ export async function getTournamentResults(tournamentId, championshipId) {
 }
 
 
-
-
-
-
-
-
 // Drivers entered in the tournament
+
+
+// export async function getTournamentEntries(tournamentId) {
+//   const [rows] = await pool.query(
+//     `SELECT p.id, p.name, p.psn_name, p.nationality
+//      FROM tournament_entry te
+//      JOIN participant p ON p.id = te.participant_id
+//      WHERE te.weekly_tournament_id = :tid
+//      ORDER BY p.name`,
+//     { tid: tournamentId }
+//   );
+//   return rows;
+// }
+
+// Drivers entered in the tournament, with the number of race results
+// they have in it (a driver with results cannot be removed)
 export async function getTournamentEntries(tournamentId) {
   const [rows] = await pool.query(
-    `SELECT p.id, p.name, p.psn_name, p.nationality
+    `SELECT p.id, p.name, p.psn_name, p.nationality,
+            (SELECT COUNT(*)
+               FROM event_result er
+               JOIN weekly_event we ON we.id = er.weekly_event_id
+              WHERE we.weekly_tournament_id = te.weekly_tournament_id
+                AND er.participant_id = te.participant_id) AS result_count
      FROM tournament_entry te
      JOIN participant p ON p.id = te.participant_id
      WHERE te.weekly_tournament_id = :tid
      ORDER BY p.name`,
     { tid: tournamentId }
   );
-  return rows;
+  return rows.map((row) => ({ ...row, result_count: Number(row.result_count) }));
 }
+
+
 
 // All tournaments across all championships, with championship name and race count.
 // Grouping by status and ordering is done in the page.
@@ -109,6 +126,20 @@ export async function getAllTournaments() {
      FROM weekly_tournament wt
      JOIN championship c ON c.id = wt.championship_id
      ORDER BY wt.scheduled_at, wt.id`
+  );
+  return rows;
+}
+
+// Approved drivers who are not yet entered in the tournament
+export async function getEntryCandidates(tournamentId) {
+  const [rows] = await pool.query(
+    `SELECT id, name, psn_name
+     FROM participant
+     WHERE status = 'approved'
+       AND id NOT IN (SELECT participant_id FROM tournament_entry
+                       WHERE weekly_tournament_id = :tid)
+     ORDER BY name`,
+    { tid: tournamentId }
   );
   return rows;
 }

@@ -15,6 +15,8 @@ import styles from "./page.module.css";
 import { getSession } from "@/lib/session";
 import StatusButton from "@/components/StatusButton";
 
+import { getEntryCandidates } from "@/lib/queries/tournaments";
+import EntryManager from "@/components/EntryManager";
 
 async function TournamentContent({ params }) {
   // Data is fetched on every request, not at build time
@@ -35,6 +37,8 @@ async function TournamentContent({ params }) {
     getTournamentResults(tournamentId, tournament.championship_id),
     getTournamentEntries(tournamentId),
   ]);
+
+  const candidates = session ? await getEntryCandidates(tournamentId) : [];
 
   return (
     <>
@@ -169,6 +173,20 @@ async function TournamentContent({ params }) {
           </ul>
         )}
       </section>
+
+      {session && (
+      <section className={styles.section}>
+          <h2>Manage entries</h2>
+          <EntryManager
+            tournamentId={tournament.id}
+            entries={entries}
+            candidates={candidates}
+          />
+       </section>
+      )}
+
+
+
     </>
   );
 }
