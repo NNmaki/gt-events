@@ -1,4 +1,5 @@
 import { pool } from "@/lib/db";
+import { TOURNAMENT_RANKING_CTE } from "@/lib/queries/ranking";
 
 // Returns one tournament (with its championship name) or null
 export async function getTournament(id) {
@@ -30,22 +31,59 @@ export async function getTournamentEvents(tournamentId) {
 }
 
 // Final tournament placements with the points they are worth
-export async function getTournamentResults(tournamentId) {
+// export async function getTournamentResults(tournamentId) {
+//   const [rows] = await pool.query(
+//     `SELECT tr.position, p.id, p.name, p.psn_name, p.nationality,
+//             COALESCE(sr.points, 0) AS points
+//      FROM tournament_result tr
+//      JOIN participant p        ON p.id = tr.participant_id
+//      JOIN weekly_tournament wt ON wt.id = tr.weekly_tournament_id
+//      LEFT JOIN scoring_rule sr ON sr.championship_id = wt.championship_id
+//                               AND sr.scope = 'tournament'
+//                               AND sr.position = tr.position
+//      WHERE tr.weekly_tournament_id = :tid
+//      ORDER BY tr.position`,
+//     { tid: tournamentId }
+//   );
+//   return rows;
+// }
+
+
+
+// Tournament standings calculated from race results.
+// bonus_points (the placement points for the championship) are only
+// awarded once the tournament is finished.
+// Uusi versio:
+export async function getTournamentResults(tournamentId, championshipId) {
   const [rows] = await pool.query(
-    `SELECT tr.position, p.id, p.name, p.psn_name, p.nationality,
-            COALESCE(sr.points, 0) AS points
-     FROM tournament_result tr
-     JOIN participant p        ON p.id = tr.participant_id
-     JOIN weekly_tournament wt ON wt.id = tr.weekly_tournament_id
+    `${TOURNAMENT_RANKING_CTE}
+     SELECT r.position, p.id, p.name, p.psn_name, p.nationality,
+            r.total_points, r.event_wins,
+            COALESCE(sr.points, 0) AS bonus_points
+     FROM ranked r
+     JOIN participant p        ON p.id = r.pid
+     JOIN weekly_tournament wt ON wt.id = r.tid
      LEFT JOIN scoring_rule sr ON sr.championship_id = wt.championship_id
                               AND sr.scope = 'tournament'
-                              AND sr.position = tr.position
-     WHERE tr.weekly_tournament_id = :tid
-     ORDER BY tr.position`,
-    { tid: tournamentId }
+                              AND sr.position = r.position
+                              AND wt.status = 'finished'
+     WHERE r.tid = :tid
+     ORDER BY r.position`,
+    { tid: tournamentId, cid: championshipId }
   );
-  return rows;
+  return rows.map((row) => ({
+    ...row,
+    total_points: Number(row.total_points),
+    event_wins: Number(row.event_wins),
+  }));
 }
+
+
+
+
+
+
+
 
 // Drivers entered in the tournament
 export async function getTournamentEntries(tournamentId) {

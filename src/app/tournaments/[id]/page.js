@@ -32,7 +32,7 @@ async function TournamentContent({ params }) {
   // Run the independent queries in parallel
   const [events, results, entries] = await Promise.all([
     getTournamentEvents(tournamentId),
-    getTournamentResults(tournamentId),
+    getTournamentResults(tournamentId, tournament.championship_id),
     getTournamentEntries(tournamentId),
   ]);
 
@@ -79,7 +79,7 @@ async function TournamentContent({ params }) {
         </ul>
       </section>
 
-      <section className={styles.section}>
+      {/* <section className={styles.section}>
         <h2>Tournament result</h2>
         {results.length === 0 ? (
           <p className={styles.empty}>No results yet.</p>
@@ -108,7 +108,52 @@ async function TournamentContent({ params }) {
             </table>
           </div>
         )}
+      </section> */}
+
+
+            <section className={styles.section}>
+        <h2>Tournament standings</h2>
+        {results.length === 0 ? (
+          <p className={styles.empty}>No results yet.</p>
+        ) : (
+          <>
+            <div className={styles.tableWrapper}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Pos</th>
+                    <th>Driver</th>
+                    <th className={styles.num}>Race wins</th>
+                    <th className={styles.num}>Points</th>
+                    <th className={styles.num}>Bonus</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.map((row) => (
+                    <tr key={row.id}>
+                      <td>{row.position}</td>
+                      <td>
+                        {row.name}{" "}
+                        <span className={styles.muted}>{row.nationality}</span>
+                      </td>
+                      <td className={styles.num}>{row.event_wins}</td>
+                      <td className={styles.num}>{row.total_points}</td>
+                      <td className={styles.num}>{row.bonus_points}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className={styles.note}>
+              Points include the participation point. Bonus points go to the
+              championship when the tournament is finished.
+            </p>
+          </>
+        )}
       </section>
+
+
+
 
       <section className={styles.section}>
         <h2>Entered drivers ({entries.length})</h2>

@@ -52,8 +52,8 @@ INSERT INTO event_result (weekly_event_id, participant_id, position) VALUES
   (2,1,1),(2,2,2),(2,5,3),(2,3,4),(2,6,5),(2,4,6),(2,8,7),
   (3,2,1),(3,3,2),(3,1,3),(3,4,4),(3,5,5),(3,7,6),(3,6,7),(3,8,8);
 
-INSERT INTO tournament_result (weekly_tournament_id, participant_id, position) VALUES
-  (1,2,1),(1,1,2),(1,3,3);
+-- INSERT INTO tournament_result (weekly_tournament_id, participant_id, position) VALUES
+--   (1,2,1),(1,1,2),(1,3,3);
 
 -- Extra championships for testing the list page
 INSERT INTO championship (id, name, status, participation_points, started_at, ended_at) VALUES

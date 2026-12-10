@@ -72,15 +72,15 @@ CREATE TABLE tournament_entry (
   FOREIGN KEY (participant_id)       REFERENCES participant(id)
 );
 
-CREATE TABLE tournament_result (
-  weekly_tournament_id INT UNSIGNED NOT NULL,
-  participant_id       INT UNSIGNED NOT NULL,
-  position             TINYINT UNSIGNED NOT NULL,
-  PRIMARY KEY (weekly_tournament_id, participant_id),
-  UNIQUE (weekly_tournament_id, position),
-  FOREIGN KEY (weekly_tournament_id) REFERENCES weekly_tournament(id) ON DELETE CASCADE,
-  FOREIGN KEY (participant_id)       REFERENCES participant(id)
-);
+-- CREATE TABLE tournament_result (
+--   weekly_tournament_id INT UNSIGNED NOT NULL,
+--   participant_id       INT UNSIGNED NOT NULL,
+--   position             TINYINT UNSIGNED NOT NULL,
+--   PRIMARY KEY (weekly_tournament_id, participant_id),
+--   UNIQUE (weekly_tournament_id, position),
+--   FOREIGN KEY (weekly_tournament_id) REFERENCES weekly_tournament(id) ON DELETE CASCADE,
+--   FOREIGN KEY (participant_id)       REFERENCES participant(id)
+-- );
 
 CREATE TABLE event_result (
   weekly_event_id INT UNSIGNED NOT NULL,

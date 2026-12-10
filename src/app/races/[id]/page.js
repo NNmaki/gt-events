@@ -10,6 +10,9 @@ import styles from "./page.module.css";
 import { getSession } from "@/lib/session";
 import StatusButton from "@/components/StatusButton";
 
+import { getAllParticipants } from "@/lib/queries/participants";
+import ResultsForm from "@/components/ResultsForm";
+
 
 async function RaceContent({ params }) {
   // Data is fetched on every request, not at build time
@@ -24,7 +27,12 @@ async function RaceContent({ params }) {
   const event = await getEvent(eventId);
   if (!event) notFound();
 
+  // const results = await getEventResults(eventId);
+
   const results = await getEventResults(eventId);
+  const participants = session ? await getAllParticipants() : [];
+
+
 
   return (
     <>
@@ -86,6 +94,23 @@ async function RaceContent({ params }) {
           </div>
         )}
       </section>
+
+      {session && (
+      <section className={styles.section}>
+        <h2>Edit results</h2>
+        {event.status === "planned" ? (
+          <p className={styles.empty}>Start the race to enter results.</p>
+        ) : (
+          <ResultsForm
+            eventId={event.id}
+            participants={participants}
+            initial={results.map((r) => r.id)}
+          />
+        )}
+      </section>
+      )}
+
+
     </>
   );
 }
