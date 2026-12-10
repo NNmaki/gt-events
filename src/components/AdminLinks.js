@@ -15,12 +15,29 @@ export default async function AdminLinks() {
     );
   }
 
-  return (
+  // return (
+  //   <form action={logout} className={styles.adminForm}>
+  //     <span>Signed in as {session.username}</span>
+  //     <button type="submit" className={styles.signOut}>
+  //       Sign out
+  //     </button>
+  //   </form>
+  // );
+
+return (
     <form action={logout} className={styles.adminForm}>
+      <Link href="/admin/participants" className={styles.admin}>
+        Drivers
+      </Link>
       <span>Signed in as {session.username}</span>
       <button type="submit" className={styles.signOut}>
         Sign out
       </button>
     </form>
   );
+
+
 }
+
+
+  

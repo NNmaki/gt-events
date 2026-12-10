@@ -67,3 +67,7 @@ INSERT INTO scoring_rule (championship_id, scope, position, points) VALUES
   (3, 'event', 1, 5), (3, 'event', 2, 4), (3, 'event', 3, 3),
   (3, 'event', 4, 2), (3, 'event', 5, 1),
   (3, 'tournament', 1, 5), (3, 'tournament', 2, 3), (3, 'tournament', 3, 1);
+
+-- A driver waiting for approval (tests the admin approval page)
+INSERT INTO participant (id, name, psn_name, nationality, status) VALUES
+  (9, 'Test Pending', 'pending_test', 'FI', 'pending');

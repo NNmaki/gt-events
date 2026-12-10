@@ -16,6 +16,7 @@ CREATE TABLE participant (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name        VARCHAR(100) NOT NULL,
   psn_name    VARCHAR(16)  NOT NULL UNIQUE,
+  status      ENUM('pending','approved') NOT NULL DEFAULT 'approved',
   nationality CHAR(2)      NOT NULL,
   created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

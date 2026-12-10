@@ -8,6 +8,9 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <span>GT Events — a practice project</span>
+        <Link href="/register" className={styles.admin}>
+          Register as a driver
+        </Link>
         {/* Small admin entry point, not part of the main navigation */}
         <Suspense
           fallback={
