@@ -18,6 +18,8 @@ import StatusButton from "@/components/StatusButton";
 import { getEntryCandidates } from "@/lib/queries/tournaments";
 import EntryManager from "@/components/EntryManager";
 
+import RaceManager from "@/components/RaceManager";
+
 async function TournamentContent({ params }) {
   // Data is fetched on every request, not at build time
   await connection();
@@ -183,6 +185,17 @@ async function TournamentContent({ params }) {
             candidates={candidates}
           />
        </section>
+      )}
+
+      {session && (
+        <section className={styles.section}>
+          <h2>Manage races</h2>
+          <RaceManager
+            tournamentId={tournament.id}
+            tournamentStatus={tournament.status}
+            events={events}
+          />
+        </section>
       )}
 
 

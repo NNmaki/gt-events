@@ -149,3 +149,22 @@ export async function getActiveChampionship() {
   );
   return rows[0] ?? null;
 }
+
+// Scoring rules of the most recently created championship, used as the
+// starting point for a new one. Shape: { event: {1: 5, ...}, tournament: {...} }
+export async function getLatestScoringRules() {
+  const [rows] = await pool.query(
+    `SELECT scope, position, points FROM scoring_rule
+     WHERE championship_id = (
+       SELECT id FROM championship ORDER BY created_at DESC, id DESC LIMIT 1
+     )`
+  );
+  const rules = { event: {}, tournament: {} };
+  for (const row of rows) rules[row.scope][row.position] = row.points;
+  // First championship ever: fall back to the default scoring
+  if (rows.length === 0) {
+    rules.event = { 1: 5, 2: 4, 3: 3, 4: 2, 5: 1 };
+    rules.tournament = { 1: 5, 2: 3, 3: 1 };
+  }
+  return rules;
+}

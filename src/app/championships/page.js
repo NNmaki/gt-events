@@ -6,6 +6,8 @@ import { formatDateTime } from "@/lib/format";
 import StatusBadge from "@/components/StatusBadge";
 import styles from "./page.module.css";
 
+import { getSession } from "@/lib/session";
+
 // Short date text that depends on the championship's state
 function dateText(c) {
   if (c.status === "planned") return "Not started yet";
@@ -42,6 +44,8 @@ async function ChampionshipsContent() {
   // Data is fetched on every request, not at build time
   await connection();
 
+  const session = await getSession();
+
   const championships = await getAllChampionships();
 
   const ongoing = championships.filter((c) => c.status === "active");
@@ -53,6 +57,13 @@ async function ChampionshipsContent() {
 
   return (
     <>
+        {session && (
+        <p>
+          <Link href="/admin/championships/new" className={styles.create}>
+            + New championship
+          </Link>
+        </p>
+      )}
       <ChampionshipGroup title="Ongoing" championships={ongoing} />
       <ChampionshipGroup title="Upcoming" championships={upcoming} />
       <ChampionshipGroup title="Finished" championships={finished} />

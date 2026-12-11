@@ -17,6 +17,7 @@ import TournamentList from "@/components/TournamentList";
 
 import { getSession } from "@/lib/session";
 import StatusButton from "@/components/StatusButton";
+import TournamentForm from "@/components/TournamentForm";
 
 
 
@@ -92,7 +93,19 @@ async function ChampionshipContent({ params }) {
       </section>
 
       <TournamentList title="Upcoming and ongoing tournaments" tournaments={upcoming} />
+      {session && championship.status !== "finished" && (
+        <section className={styles.section}>
+          <h2>Add tournament</h2>
+          <TournamentForm championshipId={championship.id} />
+        </section>
+      )}
       <TournamentList title="Finished tournaments" tournaments={finished} />
+        {session && championship.status !== "finished" && (
+        <section className={styles.section}>
+          <h2>Add tournament</h2>
+          <TournamentForm championshipId={championship.id} />
+        </section>
+      )}
     </>
   );
 }
