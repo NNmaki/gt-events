@@ -136,3 +136,18 @@
 .grow {
   flex: 1;
 }
+
+.details summary {
+  cursor: pointer;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.details summary:hover {
+  color: var(--color-text);
+}
+
+.ok {
+  color: #4ade80;
+  font-size: 0.875rem;
+}

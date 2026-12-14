@@ -1,0 +1,68 @@
+[1mdiff --git a/src/app/championships/[id]/page.js b/src/app/championships/[id]/page.js[m
+[1mindex d136a08..914efca 100644[m
+[1m--- a/src/app/championships/[id]/page.js[m
+[1m+++ b/src/app/championships/[id]/page.js[m
+[36m@@ -19,6 +19,9 @@[m [mimport { getSession } from "@/lib/session";[m
+ import StatusButton from "@/components/StatusButton";[m
+ import TournamentForm from "@/components/TournamentForm";[m
+ [m
+[32m+[m[32mimport { getScoringRules } from "@/lib/queries/championships";[m
+[32m+[m[32mimport EditChampionshipForm from "@/components/EditChampionshipForm";[m
+[32m+[m
+ [m
+ [m
+ [m
+[36m@@ -63,6 +66,8 @@[m [masync function ChampionshipContent({ params }) {[m
+   const championship = await getChampionship(championshipId);[m
+   if (!championship) notFound();[m
+ [m
+[32m+[m[32m  const rules = session ? await getScoringRules(championshipId) : null;[m
+[32m+[m
+   // Run the independent queries in parallel[m
+   const [standings, tournaments] = await Promise.all([[m
+     getStandings(championshipId),[m
+[36m@@ -106,6 +111,12 @@[m [masync function ChampionshipContent({ params }) {[m
+           <TournamentForm championshipId={championship.id} />[m
+         </section>[m
+       )}[m
+[32m+[m[32m      {session && ([m
+[32m+[m[32m        <section className={styles.section}>[m
+[32m+[m[32m          <h2>Manage championship</h2>[m
+[32m+[m[32m          <EditChampionshipForm championship={championship} rules={rules} />[m
+[32m+[m[32m        </section>[m
+[32m+[m[32m      )}[m
+     </>[m
+   );[m
+ }[m
+[1mdiff --git a/src/lib/queries/championships.js b/src/lib/queries/championships.js[m
+[1mindex e1f77ce..333323b 100644[m
+[1m--- a/src/lib/queries/championships.js[m
+[1m+++ b/src/lib/queries/championships.js[m
+[36m@@ -6,6 +6,9 @@[m [mimport { TOURNAMENT_RANKING_CTE } from "@/lib/queries/ranking";[m
+ export async function getChampionship(id) {[m
+   const [rows] = await pool.query([m
+     "SELECT id, name, status, started_at, ended_at FROM championship WHERE id = :id",[m
+[32m+[m
+[32m+[m[32m    "SELECT id, name, status, participation_points, started_at, ended_at FROM championship WHERE id = :id",[m
+[32m+[m
+     { id }[m
+   );[m
+   return rows[0] ?? null;[m
+[36m@@ -167,4 +170,16 @@[m [mexport async function getLatestScoringRules() {[m
+     rules.tournament = { 1: 5, 2: 3, 3: 1 };[m
+   }[m
+   return rules;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m
+[32m+[m[32m// Scoring rules of one championship. Shape: { event: {1: 5, ...}, tournament: {...} }[m
+[32m+[m[32mexport async function getScoringRules(championshipId) {[m
+[32m+[m[32m  const [rows] = await pool.query([m
+[32m+[m[32m    "SELECT scope, position, points FROM scoring_rule WHERE championship_id = :id",[m
+[32m+[m[32m    { id: championshipId }[m
+[32m+[m[32m  );[m
+[32m+[m[32m  const rules = { event: {}, tournament: {} };[m
+[32m+[m[32m  for (const row of rows) rules[row.scope][row.position] = row.points;[m
+[32m+[m[32m  return rules;[m
+ }[m
+\ No newline at end of file[m

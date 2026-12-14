@@ -13,6 +13,10 @@ import StatusButton from "@/components/StatusButton";
 import { getAllParticipants } from "@/lib/queries/participants";
 import ResultsForm from "@/components/ResultsForm";
 
+import { updateRace } from "@/lib/actions/races";
+import { toLocalInput } from "@/lib/dates";
+import EditNameTimeForm from "@/components/EditNameTimeForm";
+
 
 async function RaceContent({ params }) {
   // Data is fetched on every request, not at build time
@@ -110,6 +114,17 @@ async function RaceContent({ params }) {
       </section>
       )}
 
+        {session && (
+        <section className={styles.section}>
+          <h2>Manage race</h2>
+          <EditNameTimeForm
+            action={updateRace}
+            id={event.id}
+            name={event.name}
+            scheduledAt={toLocalInput(event.scheduled_at)}
+          />
+        </section>
+      )}
 
     </>
   );

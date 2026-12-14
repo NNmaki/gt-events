@@ -88,3 +88,27 @@ export async function createTournament(prevState, formData) {
   revalidatePath("/", "layout");
   redirect(`/tournaments/${tournamentId}`);
 }
+
+
+// Changes the name and the scheduled time of a tournament (any status)
+export async function updateTournament(prevState, formData) {
+  await requireAdmin();
+
+  const id = Number(formData.get("id"));
+  const name = String(formData.get("name") ?? "").trim();
+  if (!Number.isInteger(id)) return { error: "Invalid request." };
+  if (name.length < 2 || name.length > 100) {
+    return { error: "Tournament name must be 2-100 characters." };
+  }
+  const scheduledAt = parseLocalDate(String(formData.get("scheduledAt") ?? ""));
+  if (!scheduledAt) return { error: "Give the tournament a valid date and time." };
+
+  const [result] = await pool.query(
+    "UPDATE weekly_tournament SET name = :name, scheduled_at = :scheduledAt WHERE id = :id",
+    { name, scheduledAt, id }
+  );
+  if (result.affectedRows === 0) return { error: "Tournament not found." };
+
+  revalidatePath("/", "layout");
+  return { saved: true };
+}

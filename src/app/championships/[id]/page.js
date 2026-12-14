@@ -19,6 +19,9 @@ import { getSession } from "@/lib/session";
 import StatusButton from "@/components/StatusButton";
 import TournamentForm from "@/components/TournamentForm";
 
+import { getScoringRules } from "@/lib/queries/championships";
+import EditChampionshipForm from "@/components/EditChampionshipForm";
+
 
 
 
@@ -63,6 +66,8 @@ async function ChampionshipContent({ params }) {
   const championship = await getChampionship(championshipId);
   if (!championship) notFound();
 
+  const rules = session ? await getScoringRules(championshipId) : null;
+
   // Run the independent queries in parallel
   const [standings, tournaments] = await Promise.all([
     getStandings(championshipId),
@@ -104,6 +109,12 @@ async function ChampionshipContent({ params }) {
         <section className={styles.section}>
           <h2>Add tournament</h2>
           <TournamentForm championshipId={championship.id} />
+        </section>
+      )}
+      {session && (
+        <section className={styles.section}>
+          <h2>Manage championship</h2>
+          <EditChampionshipForm championship={championship} rules={rules} />
         </section>
       )}
     </>

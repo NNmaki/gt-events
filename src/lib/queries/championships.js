@@ -1,15 +1,24 @@
 import { pool } from "@/lib/db";
 import { TOURNAMENT_RANKING_CTE } from "@/lib/queries/ranking";
 
-
 // Returns one championship or null if it does not exist
 export async function getChampionship(id) {
   const [rows] = await pool.query(
-    "SELECT id, name, status, started_at, ended_at FROM championship WHERE id = :id",
+    "SELECT id, name, status, participation_points, started_at, ended_at FROM championship WHERE id = :id",
     { id }
   );
   return rows[0] ?? null;
 }
+
+// Returns one championship or null if it does not exist
+// export async function getChampionship(id) {
+//   const [rows] = await pool.query(
+//     "SELECT id, name, status, started_at, ended_at FROM championship WHERE id = :id",
+//     "SELECT id, name, status, participation_points, started_at, ended_at FROM championship WHERE id = :id",
+//     { id }
+//   );
+//   return rows[0] ?? null;
+// }
 
 // Standings are calculated on the fly from results, never stored.
 // Tie-breakers: event wins, then tournament wins, then name.
@@ -166,5 +175,17 @@ export async function getLatestScoringRules() {
     rules.event = { 1: 5, 2: 4, 3: 3, 4: 2, 5: 1 };
     rules.tournament = { 1: 5, 2: 3, 3: 1 };
   }
+  return rules;
+}
+
+
+// Scoring rules of one championship. Shape: { event: {1: 5, ...}, tournament: {...} }
+export async function getScoringRules(championshipId) {
+  const [rows] = await pool.query(
+    "SELECT scope, position, points FROM scoring_rule WHERE championship_id = :id",
+    { id: championshipId }
+  );
+  const rules = { event: {}, tournament: {} };
+  for (const row of rows) rules[row.scope][row.position] = row.points;
   return rules;
 }

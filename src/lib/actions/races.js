@@ -111,3 +111,27 @@ export async function removeRace(formData) {
 
   revalidatePath("/", "layout");
 }
+
+// Changes the name and the scheduled time of a race (any status).
+// The time may be left blank.
+export async function updateRace(prevState, formData) {
+  await requireAdmin();
+
+  const id = Number(formData.get("id"));
+  const name = String(formData.get("name") ?? "").trim();
+  if (!Number.isInteger(id)) return { error: "Invalid request." };
+  if (name.length < 1 || name.length > 100) {
+    return { error: "Race name must be 1-100 characters." };
+  }
+  const scheduledAt = parseLocalDate(String(formData.get("scheduledAt") ?? ""));
+  if (scheduledAt === undefined) return { error: "Invalid date and time." };
+
+  const [result] = await pool.query(
+    "UPDATE weekly_event SET name = :name, scheduled_at = :scheduledAt WHERE id = :id",
+    { name, scheduledAt, id }
+  );
+  if (result.affectedRows === 0) return { error: "Race not found." };
+
+  revalidatePath("/", "layout");
+  return { saved: true };
+}

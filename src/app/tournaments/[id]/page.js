@@ -20,6 +20,10 @@ import EntryManager from "@/components/EntryManager";
 
 import RaceManager from "@/components/RaceManager";
 
+import { updateTournament } from "@/lib/actions/tournaments";
+import { toLocalInput } from "@/lib/dates";
+import EditNameTimeForm from "@/components/EditNameTimeForm";
+
 async function TournamentContent({ params }) {
   // Data is fetched on every request, not at build time
   await connection();
@@ -186,6 +190,20 @@ async function TournamentContent({ params }) {
           />
        </section>
       )}
+
+      {session && (
+        <section className={styles.section}>
+          <h2>Manage tournament</h2>
+          <EditNameTimeForm
+            action={updateTournament}
+            id={tournament.id}
+            name={tournament.name}
+            scheduledAt={toLocalInput(tournament.scheduled_at)}
+            timeRequired
+          />
+        </section>
+      )}
+
 
       {session && (
         <section className={styles.section}>
