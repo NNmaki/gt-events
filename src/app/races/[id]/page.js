@@ -14,6 +14,7 @@ import ResultsForm from "@/components/ResultsForm";
 import { toLocalInput } from "@/lib/dates";
 // import EditNameTimeForm from "@/components/EditNameTimeForm";
 import EditRaceForm from "@/components/EditRaceForm";
+import Flag from "@/components/Flag";
 
 
 async function RaceContent({ params }) {
@@ -96,9 +97,9 @@ async function RaceContent({ params }) {
                 {results.map((row) => (
                   <tr key={row.id}>
                     <td>{row.position}</td>
-                    <td>
-                      {row.name}{" "}
-                      <span className={styles.muted}>{row.nationality}</span>
+                    <td>               
+                      {row.name}
+                      <Flag code={row.nationality} />
                     </td>
                     <td className={styles.muted}>{row.psn_name}</td>
                     <td className={`${styles.num} ${styles.points}`}>

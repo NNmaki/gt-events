@@ -23,6 +23,7 @@ import RaceManager from "@/components/RaceManager";
 import { updateTournament } from "@/lib/actions/tournaments";
 import { toLocalInput } from "@/lib/dates";
 import EditNameTimeForm from "@/components/EditNameTimeForm";
+import Flag from "@/components/Flag";
 
 async function TournamentContent({ params }) {
   // Data is fetched on every request, not at build time
@@ -145,9 +146,9 @@ async function TournamentContent({ params }) {
                   {results.map((row) => (
                     <tr key={row.id}>
                       <td>{row.position}</td>
-                      <td>
-                        {row.name}{" "}
-                        <span className={styles.muted}>{row.nationality}</span>
+                      <td>                      
+                        {row.name}
+                        <Flag code={row.nationality} />
                       </td>
                       <td className={styles.num}>{row.event_wins}</td>
                       <td className={styles.num}>{row.total_points}</td>

@@ -1,4 +1,5 @@
 import styles from "./StandingsTable.module.css";
+import Flag from "@/components/Flag";
 
 // Championship standings. Expects rows already sorted by the query.
 export default function StandingsTable({ standings }) {
@@ -24,7 +25,8 @@ export default function StandingsTable({ standings }) {
             <tr key={row.id}>
               <td>{index + 1}</td>
               <td>
-                {row.name} <span className={styles.country}>{row.nationality}</span>
+                {row.name}
+                <Flag code={row.nationality} />
               </td>
               <td className={styles.muted}>{row.psn_name}</td>
               <td className={styles.num}>{row.event_wins}</td>
