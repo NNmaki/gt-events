@@ -37,7 +37,7 @@ Remove from src/app/championships/[id]/page.module.css-file unused rules .empty,
 }
 
 .item:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-link);
 }
 
 .itemName {

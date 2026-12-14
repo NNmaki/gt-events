@@ -15,12 +15,22 @@
 }
 
 .brand {
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  padding: 0.4rem 0;
 }
 
+/* Guidelines: about 40-50 px tall on desktop. Width follows the aspect ratio. */
+.logo {
+  height: 44px;
+  width: auto;
+}
+
+@media (max-width: 600px) {
+  .logo {
+    height: 36px;
+  }
+}
 .links {
   list-style: none;
   margin: 0;
@@ -32,12 +42,18 @@
 
 .link {
   display: block;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius);
+  padding: 1.1rem 0.75rem;
   color: var(--color-muted);
+  border-bottom: 2px solid transparent;
 }
 
 .link:hover {
   color: var(--color-text);
-  background: var(--color-border);
+  background: var(--color-surface-2);
+}
+
+/* Current page: blue underline */
+.active {
+  color: var(--color-text);
+  border-bottom-color: var(--color-link);
 }

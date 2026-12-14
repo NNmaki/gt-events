@@ -74,13 +74,30 @@ async function HomeContent() {
   );
 }
 
+// export default function HomePage() {
+//   return (
+//     <main>
+//       <h1>GT Events</h1>
+//       <Suspense fallback={<p>Loading...</p>}>
+//         <HomeContent />
+//       </Suspense>
+//     </main>
+//   );
+// }
+
 export default function HomePage() {
   return (
-    <main>
-      <h1>GT Events</h1>
-      <Suspense fallback={<p>Loading...</p>}>
-        <HomeContent />
-      </Suspense>
-    </main>
+    <>
+      {/* Fixed background: stays in place while the page scrolls */}
+      <div className={styles.backdrop} aria-hidden="true" />
+      <main>
+        <h1 className="sr-only">FIN GT-Events</h1>
+        {/* Empty space that lets the banner (and its logo) show through */}
+        <div className={styles.bannerSpace} />
+        <Suspense fallback={<p>Loading...</p>}>
+          <HomeContent />
+        </Suspense>
+      </main>
+    </>
   );
 }

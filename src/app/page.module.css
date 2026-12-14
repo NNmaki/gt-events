@@ -46,9 +46,38 @@
 }
 
 .inlineLink {
-  color: var(--color-accent);
+  color: var(--color-link-bright);
 }
 
 .inlineLink:hover {
   text-decoration: underline;
+}
+
+
+/* Fixed banner behind the whole page */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-bg);
+  background-image:
+    /* dims the picture so text stays readable, darker towards the bottom */
+    linear-gradient(rgba(11, 13, 18, 0.35), rgba(11, 13, 18, 0.85)),
+    url("/images/fin_gt_events_logobanner.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Tall or narrow screens: fit the width so the logo is not cropped */
+@media (max-aspect-ratio: 1/1) {
+  .backdrop {
+    background-size: 100% 100%, 100% auto;
+    background-position: center, center 4rem;
+  }
+}
+
+/* Space at the top where the banner is visible */
+.bannerSpace {
+  height: clamp(220px, 50vh, 520px);
 }

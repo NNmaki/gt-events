@@ -21,7 +21,7 @@
 }
 
 .item:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-link);
 }
 
 .date {

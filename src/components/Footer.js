@@ -7,7 +7,7 @@ export default function Footer() {
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
-        <span>GT Events — a practice project</span>
+        <span>FIN GT Events — a practice project</span>
         <Link href="/register" className={styles.admin}>
           Register as a driver
         </Link>

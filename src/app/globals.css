@@ -1,15 +1,24 @@
-/* Design tokens: change the look of the whole site from here */
+
+/* Design tokens (from the GT-Events graphic guidelines).
+   Change the look of the whole site from here. */
 :root {
-  --color-bg: #0f1115;
-  --color-surface: #181b22;
-  --color-border: #2a2f3a;
-  --color-text: #e8eaee;
-  --color-muted: #9097a5;
-  --color-accent: #e10600;
+  --color-bg: #0b0d12;          /* page background */
+  --color-surface: #171b24;     /* cards, panels, navbar */
+  --color-surface-2: #222936;   /* secondary surfaces, hover */
+  --color-border: #303846;
+  --color-text: #f4f6f8;
+  --color-muted: #aab3c2;
+
+  --color-accent: #e31b2f;      /* primary actions, ongoing status */
+  --color-link: #087fe5;        /* links, hover, active navigation */
+  --color-link-bright: #22b8ff; /* small blue details, focus ring */
 
   --content-width: 1100px;
   --radius: 8px;
   --space: 1rem;
+
+  --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-exo), var(--font-inter), system-ui, sans-serif;
 }
 
 *,
@@ -27,7 +36,9 @@ body {
 body {
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
+  /* Equal-width digits make points and positions easy to compare */
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
   min-height: 100vh;
   display: flex;
@@ -42,7 +53,17 @@ a {
 h1,
 h2,
 h3 {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   line-height: 1.2;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-link-bright);
+  outline-offset: 2px;
 }
 
 /* Wrapper around every page's content */
@@ -52,4 +73,14 @@ h3 {
   max-width: var(--content-width);
   margin: 0 auto;
   padding: 2rem var(--space);
+}
+
+/* Hidden visually, still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

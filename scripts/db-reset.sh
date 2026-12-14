@@ -11,7 +11,7 @@ run_sql() {
 
 run_sql db/schema.sql
 
-# run_sql db/seed.sql
-# echo "Kanta nollattu ja seed ajettu."
+run_sql db/seed.sql
+echo "Kanta nollattu ja seed ajettu."
 
-echo "Kanta nollattu"
+# echo "Kanta nollattu"
