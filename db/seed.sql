@@ -26,20 +26,20 @@ INSERT INTO weekly_tournament
   (4, 1, 'Weekly Tournament 4th', 'planned',  '2026-01-26 18:00:00', NULL, NULL);
 
 INSERT INTO weekly_event
-  (id, weekly_tournament_id, name, sort_order, status, scheduled_at, started_at, ended_at) VALUES
-  (1,  1, 'Suzuka',          1, 'finished', '2026-01-05 18:00:00', '2026-01-05 18:00:00', '2026-01-05 18:45:00'),
-  (2,  1, 'Monza',           2, 'finished', '2026-01-05 19:00:00', '2026-01-05 19:00:00', '2026-01-05 19:45:00'),
-  (3,  1, 'Interlagos',      3, 'finished', '2026-01-05 19:45:00', '2026-01-05 19:45:00', '2026-01-05 20:30:00'),
-  (4,  2, 'Spa',             1, 'active',   '2026-01-12 18:00:00', '2026-01-12 18:00:00', NULL),
-  (5,  2, 'Nürburgring',     2, 'planned',  '2026-01-12 19:00:00', NULL, NULL),
-  (6,  2, 'Laguna Seca',     3, 'planned',  '2026-01-12 19:45:00', NULL, NULL),
-  (7,  3, 'Red Bull Ring',   1, 'planned',  '2026-01-19 18:00:00', NULL, NULL),
-  (8,  3, 'Fuji',            2, 'planned',  '2026-01-19 19:00:00', NULL, NULL),
-  (9,  3, 'Brands Hatch',    3, 'planned',  '2026-01-19 19:45:00', NULL, NULL),
-  (10, 4, 'Daytona',         1, 'planned',  '2026-01-26 18:00:00', NULL, NULL),
-  (11, 4, 'Bathurst',        2, 'planned',  '2026-01-26 18:45:00', NULL, NULL),
-  (12, 4, 'Le Mans',         3, 'planned',  '2026-01-26 19:30:00', NULL, NULL),
-  (13, 4, 'Autodromo Nazionale Monza', 4, 'planned', '2026-01-26 20:15:00', NULL, NULL);
+  (id, weekly_tournament_id, name, sort_order, status, category, tires, scheduled_at, started_at, ended_at) VALUES
+  (1,  1, 'Suzuka Circuit - Full Course',                1, 'finished', 'Gr.3', 'Racing Medium', '2026-01-05 18:00:00', '2026-01-05 18:00:00', '2026-01-05 18:45:00'),
+  (2,  1, 'Autodromo Nazionale Monza - Full Course',     2, 'finished', 'Gr.3', 'Racing Hard',   '2026-01-05 19:00:00', '2026-01-05 19:00:00', '2026-01-05 19:45:00'),
+  (3,  1, 'Autódromo de Interlagos - Full Course',       3, 'finished', 'Gr.4', 'Racing Soft',   '2026-01-05 19:45:00', '2026-01-05 19:45:00', '2026-01-05 20:30:00'),
+  (4,  2, 'Circuit de Spa-Francorchamps - Full Course',  1, 'active',   'Gr.3', 'Racing Medium', '2026-01-12 18:00:00', '2026-01-12 18:00:00', NULL),
+  (5,  2, 'Nürburgring - Grand Prix',                    2, 'planned',  'Gr.3', 'Racing Medium', '2026-01-12 19:00:00', NULL, NULL),
+  (6,  2, 'WeatherTech Raceway Laguna Seca - Full Course', 3, 'planned', 'Gr.2', 'Racing Hard',  '2026-01-12 19:45:00', NULL, NULL),
+  (7,  3, 'Red Bull Ring - Full Course',                 1, 'planned',  'Gr.4', 'Racing Medium', '2026-01-19 18:00:00', NULL, NULL),
+  (8,  3, 'Fuji International Speedway - Full Course',   2, 'planned',  'Gr.4', 'Racing Medium', '2026-01-19 19:00:00', NULL, NULL),
+  (9,  3, 'Brands Hatch - Grand Prix Circuit',           3, 'planned',  'Gr.4', 'Racing Soft',   '2026-01-19 19:45:00', NULL, NULL),
+  (10, 4, 'Daytona International Speedway - Road Course', 1, 'planned', 'Gr.1', 'Racing Hard',   '2026-01-26 18:00:00', NULL, NULL),
+  (11, 4, 'Mount Panorama Circuit - Full Course',        2, 'planned',  'Gr.1', 'Racing Hard',   '2026-01-26 18:45:00', NULL, NULL),
+  (12, 4, '24 Heures du Mans Racing Circuit',            3, 'planned',  'Gr.1', 'Racing Medium', '2026-01-26 19:30:00', NULL, NULL),
+  (13, 4, 'Autodromo Nazionale Monza - No Chicane',      4, 'planned',  'Gr.3', 'Racing Soft',   '2026-01-26 20:15:00', NULL, NULL);
 
 -- Tournament 1: all 8 entered, tournament 2: five
 INSERT INTO tournament_entry (weekly_tournament_id, participant_id) VALUES

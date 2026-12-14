@@ -2,6 +2,9 @@ import { addRace, removeRace } from "@/lib/actions/races";
 import { MIN_RACES, MAX_RACES } from "@/lib/constants";
 import styles from "./forms.module.css";
 
+import TrackSelect from "./TrackSelect";
+import RegulationFields from "./RegulationFields";
+
 // Admin-only: add races to a tournament or remove races that have not started.
 // events = current races of the tournament.
 export default function RaceManager({ tournamentId, tournamentStatus, events }) {
@@ -15,6 +18,8 @@ export default function RaceManager({ tournamentId, tournamentStatus, events }) 
           <li key={event.id} className={styles.listRow}>
             <span className={styles.grow}>
               {event.sort_order}. {event.name}
+              
+              {event.tournament_name} · Race {event.sort_order} · {event.category} · {event.tires}
             </span>
             {event.status === "planned" && canRemove ? (
               <form action={removeRace}>
@@ -35,17 +40,14 @@ export default function RaceManager({ tournamentId, tournamentStatus, events }) 
       {canAdd ? (
         <form action={addRace} className={styles.form}>
           <input type="hidden" name="tournamentId" value={tournamentId} />
+          
           <label className={styles.label}>
-            New race
-            <input
-              name="name"
-              type="text"
-              required
-              maxLength={100}
-              placeholder="Track name"
-              className={styles.input}
-            />
+            Track
+            <TrackSelect name="name" />
           </label>
+          <RegulationFields />
+
+
           <label className={styles.label}>
             Time (optional)
             <input name="scheduledAt" type="datetime-local" className={styles.input} />

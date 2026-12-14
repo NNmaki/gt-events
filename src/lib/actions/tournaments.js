@@ -7,6 +7,9 @@ import { requireAdmin } from "@/lib/session";
 import { MIN_RACES, MAX_RACES } from "@/lib/constants";
 import { parseLocalDate } from "@/lib/dates";
 
+import { isValidTrack } from "@/lib/tracks";
+import { validateRegulation } from "@/lib/regulations";
+
 // "2026-01-19T18:00" (datetime-local) -> Date in the server's timezone.
 // Returns null for blank input and undefined for an invalid value.
 // export async function parseLocalDate(raw) {
@@ -31,19 +34,38 @@ export async function createTournament(prevState, formData) {
   if (!scheduledAt) return { error: "Give the tournament a valid date and time." };
 
   // Rows with a blank name are ignored; the row order is the running order
+  // const names = formData.getAll("raceName").map((v) => String(v).trim());
+  // const times = formData.getAll("raceTime").map(String);
+  // const races = [];
+  // for (let i = 0; i < names.length; i++) {
+  //   if (names[i] === "") continue;
+  //   if (names[i].length > 100) return { error: "Race names can be at most 100 characters." };
+  //   const time = await parseLocalDate(times[i]);
+  //   if (time === undefined) return { error: "A race has an invalid time." };
+  //   races.push({ name: names[i], time });
+  // }
+  // if (races.length < MIN_RACES || races.length > MAX_RACES) {
+  //   return { error: `A tournament needs ${MIN_RACES}-${MAX_RACES} races.` };
+  // }
+
+  // The row order is the running order; each race has a track,
+  // a time and the regulation settings
   const names = formData.getAll("raceName").map((v) => String(v).trim());
   const times = formData.getAll("raceTime").map(String);
+  const categories = formData.getAll("raceCategory").map(String);
+  const tires = formData.getAll("raceTires").map(String);
   const races = [];
   for (let i = 0; i < names.length; i++) {
-    if (names[i] === "") continue;
-    if (names[i].length > 100) return { error: "Race names can be at most 100 characters." };
-    const time = await parseLocalDate(times[i]);
-    if (time === undefined) return { error: "A race has an invalid time." };
-    races.push({ name: names[i], time });
+    if (!isValidTrack(names[i])) {
+      return { error: `Race ${i + 1}: select a track from the list.` };
+    }
+    const regulationError = validateRegulation(categories[i], tires[i]);
+    if (regulationError) return { error: `Race ${i + 1}: ${regulationError}` };
+    const time = parseLocalDate(times[i]);
+    if (time === undefined) return { error: `Race ${i + 1} has an invalid time.` };
+    races.push({ name: names[i], category: categories[i], tires: tires[i], time });
   }
-  if (races.length < MIN_RACES || races.length > MAX_RACES) {
-    return { error: `A tournament needs ${MIN_RACES}-${MAX_RACES} races.` };
-  }
+
 
   let tournamentId;
   const conn = await pool.getConnection();
@@ -71,11 +93,26 @@ export async function createTournament(prevState, formData) {
     tournamentId = result.insertId;
 
     for (let i = 0; i < races.length; i++) {
+      // await conn.query(
+      //   `INSERT INTO weekly_event (weekly_tournament_id, name, sort_order, status, scheduled_at)
+      //    VALUES (:tid, :name, :order, 'planned', :time)`,
+      //   { tid: tournamentId, name: races[i].name, order: i + 1, time: races[i].time }
+      // );
+
       await conn.query(
-        `INSERT INTO weekly_event (weekly_tournament_id, name, sort_order, status, scheduled_at)
-         VALUES (:tid, :name, :order, 'planned', :time)`,
-        { tid: tournamentId, name: races[i].name, order: i + 1, time: races[i].time }
-      );
+      `INSERT INTO weekly_event
+        (weekly_tournament_id, name, sort_order, status, scheduled_at, category, tires)
+      VALUES (:tid, :name, :order, 'planned', :time, :category, :tires)`,
+      {
+      tid: tournamentId,
+      name: races[i].name,
+      order: i + 1,
+      time: races[i].time,
+      category: races[i].category,
+      tires: races[i].tires,
+      }
+    );
+
     }
     await conn.commit();
   } catch (error) {

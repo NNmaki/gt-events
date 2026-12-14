@@ -27,7 +27,7 @@ async function RacesContent() {
             <span className={styles.itemName}>
               {event.name}
               <span className={styles.tournament}>
-                {event.tournament_name} · Race {event.sort_order}
+                {event.tournament_name} · Race {event.sort_order} · {event.category} · {event.tires}
               </span>
             </span>
             <span className={styles.itemMeta}>

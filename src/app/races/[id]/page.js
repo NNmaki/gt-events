@@ -6,16 +6,14 @@ import { getEvent, getEventResults } from "@/lib/queries/events";
 import { formatDateTime } from "@/lib/format";
 import StatusBadge from "@/components/StatusBadge";
 import styles from "./page.module.css";
-
 import { getSession } from "@/lib/session";
 import StatusButton from "@/components/StatusButton";
-
 import { getAllParticipants } from "@/lib/queries/participants";
 import ResultsForm from "@/components/ResultsForm";
-
-import { updateRace } from "@/lib/actions/races";
+// import { updateRace } from "@/lib/actions/races";
 import { toLocalInput } from "@/lib/dates";
-import EditNameTimeForm from "@/components/EditNameTimeForm";
+// import EditNameTimeForm from "@/components/EditNameTimeForm";
+import EditRaceForm from "@/components/EditRaceForm";
 
 
 async function RaceContent({ params }) {
@@ -63,6 +61,21 @@ async function RaceContent({ params }) {
       <p className={styles.meta}>
         Race {event.sort_order} · {formatDateTime(event.scheduled_at)}
       </p>
+
+      <section className={styles.section}>
+        <h2>Regulation Settings</h2>
+        <dl className={styles.regs}>
+          <div>
+            <dt>Category</dt>
+            <dd>{event.category}</dd>
+          </div>
+          <div>
+            <dt>Usable Tires</dt>
+            <dd>{event.tires}</dd>
+          </div>
+        </dl>
+      </section>
+
 
       <section className={styles.section}>
         <h2>Results</h2>
@@ -114,15 +127,18 @@ async function RaceContent({ params }) {
       </section>
       )}
 
-        {session && (
-        <section className={styles.section}>
-          <h2>Manage race</h2>
-          <EditNameTimeForm
-            action={updateRace}
-            id={event.id}
-            name={event.name}
-            scheduledAt={toLocalInput(event.scheduled_at)}
-          />
+      {session && (
+      <section className={styles.section}>
+        <h2>Manage race</h2>
+        <EditRaceForm
+            race={{
+              id: event.id,
+              name: event.name,
+              scheduledAt: toLocalInput(event.scheduled_at),
+              category: event.category,
+              tires: event.tires,
+            }}
+        />
         </section>
       )}
 

@@ -78,6 +78,9 @@ async function TournamentContent({ params }) {
                 <span className={styles.order}>{event.sort_order}</span>
                 <span className={styles.itemName}>{event.name}</span>
                 <span className={styles.itemMeta}>
+                  {event.category} · {event.tires}
+                </span>
+                <span className={styles.itemMeta}>
                   {event.winner_name
                     ? `Winner: ${event.winner_name}`
                     : formatDateTime(event.scheduled_at)}

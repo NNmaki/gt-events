@@ -59,6 +59,8 @@ CREATE TABLE weekly_event (
   sort_order           TINYINT UNSIGNED NOT NULL,
   status               ENUM('planned','active','finished') NOT NULL DEFAULT 'planned',
   scheduled_at         DATETIME NULL,
+  category             VARCHAR(10) NOT NULL DEFAULT 'Gr.3',
+  tires                VARCHAR(20) NOT NULL DEFAULT 'Racing Medium',
   started_at           DATETIME NULL,
   ended_at             DATETIME NULL,
   UNIQUE (weekly_tournament_id, sort_order),

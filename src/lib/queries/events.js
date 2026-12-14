@@ -4,7 +4,7 @@ import { pool } from "@/lib/db";
 export async function getEvent(id) {
   const [rows] = await pool.query(
     `SELECT we.id, we.name, we.sort_order, we.status, we.scheduled_at,
-            we.started_at, we.ended_at,
+            we.category, we.tires, we.started_at, we.ended_at,
             wt.id AS tournament_id, wt.name AS tournament_name,
             c.id AS championship_id, c.name AS championship_name
      FROM weekly_event we
@@ -15,6 +15,8 @@ export async function getEvent(id) {
   );
   return rows[0] ?? null;
 }
+
+
 
 // Placements of one race, with the championship points each position is worth.
 // Positions without a scoring rule are worth 0 points.
@@ -41,7 +43,7 @@ export async function getEventResults(eventId) {
 export async function getAllEvents() {
   const [rows] = await pool.query(
     `SELECT we.id, we.name, we.sort_order, we.status, we.scheduled_at,
-            wt.id AS tournament_id, wt.name AS tournament_name,
+            we.category, we.tires, wt.id AS tournament_id, wt.name AS tournament_name,
             (SELECT p.name
                FROM event_result er
                JOIN participant p ON p.id = er.participant_id

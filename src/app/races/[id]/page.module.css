@@ -70,3 +70,21 @@
 .points {
   font-weight: 700;
 }
+
+.regs {
+  display: flex;
+  gap: 2rem;
+  margin: 0;
+}
+
+.regs dt {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.regs dd {
+  margin: 0.15rem 0 0;
+  font-weight: 700;
+}

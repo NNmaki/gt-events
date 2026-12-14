@@ -5,6 +5,9 @@ import { createTournament } from "@/lib/actions/tournaments";
 import { MIN_RACES, MAX_RACES } from "@/lib/constants";
 import styles from "./forms.module.css";
 
+import TrackSelect from "./TrackSelect";
+import RegulationFields from "./RegulationFields";
+
 export default function TournamentForm({ championshipId }) {
   const [state, formAction, pending] = useActionState(createTournament, null);
   const [raceCount, setRaceCount] = useState(MIN_RACES);
@@ -46,19 +49,19 @@ export default function TournamentForm({ championshipId }) {
         <legend>
           Races ({MIN_RACES}-{MAX_RACES}), in running order
         </legend>
+
         {Array.from({ length: raceCount }, (_, i) => (
-          <div key={i} className={styles.raceRow}>
-            <span className={styles.muted}>{i + 1}.</span>
-            <input
-              name="raceName"
-              type="text"
-              maxLength={100}
-              placeholder="Track name"
-              className={styles.input}
-            />
+          <div key={i} className={styles.raceCard}>
+            <span className={styles.muted}>Race {i + 1}</span>
+            <TrackSelect name="raceName" />
             <input name="raceTime" type="datetime-local" className={styles.input} />
+            <div className={styles.regRow}>
+              <RegulationFields categoryName="raceCategory" tiresName="raceTires" />
+            </div>
           </div>
         ))}
+
+
         <div className={styles.actions}>
           <button
             type="button"

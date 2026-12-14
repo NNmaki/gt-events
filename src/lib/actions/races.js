@@ -5,17 +5,22 @@ import { pool } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { parseLocalDate } from "@/lib/dates";
 import { MIN_RACES, MAX_RACES } from "@/lib/constants";
+import { isValidTrack } from "@/lib/tracks";
+import { validateRegulation } from "@/lib/regulations";
 
 // Adds a race to the end of a tournament (max 5, not to a finished tournament)
 export async function addRace(formData) {
   await requireAdmin();
 
   const tournamentId = Number(formData.get("tournamentId"));
-  const name = String(formData.get("name") ?? "").trim();
-  const time = parseLocalDate(String(formData.get("scheduledAt") ?? ""));
-  if (!Number.isInteger(tournamentId) || name.length < 1 || name.length > 100) return;
-  if (time === undefined) return;
 
+  const name = String(formData.get("name") ?? "").trim();
+  const category = String(formData.get("category") ?? "");
+  const tires = String(formData.get("tires") ?? "");
+  const time = parseLocalDate(String(formData.get("scheduledAt") ?? ""));
+  if (!Number.isInteger(tournamentId) || !isValidTrack(name)) return;
+  if (validateRegulation(category, tires) || time === undefined) return;
+  
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
@@ -37,11 +42,15 @@ export async function addRace(formData) {
       await conn.rollback();
       return;
     }
+
     await conn.query(
-      `INSERT INTO weekly_event (weekly_tournament_id, name, sort_order, status, scheduled_at)
-       VALUES (:tid, :name, :order, 'planned', :time)`,
-      { tid: tournamentId, name, order: Number(stats[0].last) + 1, time }
+      `INSERT INTO weekly_event
+      (weekly_tournament_id, name, sort_order, status, scheduled_at, category, tires)
+      VALUES (:tid, :name, :order, 'planned', :time, :category, :tires)`,
+      { tid: tournamentId, name, order: Number(stats[0].last) + 1, time, category, tires }
     );
+
+
     await conn.commit();
   } catch (error) {
     await conn.rollback();
@@ -112,23 +121,27 @@ export async function removeRace(formData) {
   revalidatePath("/", "layout");
 }
 
-// Changes the name and the scheduled time of a race (any status).
+// Changes the track, time and regulation settings of a race (any status).
 // The time may be left blank.
 export async function updateRace(prevState, formData) {
   await requireAdmin();
 
   const id = Number(formData.get("id"));
   const name = String(formData.get("name") ?? "").trim();
+  const category = String(formData.get("category") ?? "");
+  const tires = String(formData.get("tires") ?? "");
   if (!Number.isInteger(id)) return { error: "Invalid request." };
-  if (name.length < 1 || name.length > 100) {
-    return { error: "Race name must be 1-100 characters." };
-  }
+  if (!isValidTrack(name)) return { error: "Select a track from the list." };
+  const regulationError = validateRegulation(category, tires);
+  if (regulationError) return { error: regulationError };
   const scheduledAt = parseLocalDate(String(formData.get("scheduledAt") ?? ""));
   if (scheduledAt === undefined) return { error: "Invalid date and time." };
 
   const [result] = await pool.query(
-    "UPDATE weekly_event SET name = :name, scheduled_at = :scheduledAt WHERE id = :id",
-    { name, scheduledAt, id }
+    `UPDATE weekly_event
+     SET name = :name, scheduled_at = :scheduledAt, category = :category, tires = :tires
+     WHERE id = :id`,
+    { name, scheduledAt, category, tires, id }
   );
   if (result.affectedRows === 0) return { error: "Race not found." };
 

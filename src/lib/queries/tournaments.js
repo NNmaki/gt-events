@@ -17,7 +17,7 @@ export async function getTournament(id) {
 // The 3-5 races of a tournament in running order, with the winner if known
 export async function getTournamentEvents(tournamentId) {
   const [rows] = await pool.query(
-    `SELECT we.id, we.name, we.sort_order, we.status, we.scheduled_at,
+    `SELECT we.id, we.name, we.sort_order, we.status, we.scheduled_at, we.category, we.tires,
             (SELECT p.name
                FROM event_result er
                JOIN participant p ON p.id = er.participant_id
