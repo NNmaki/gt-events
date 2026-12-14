@@ -43,3 +43,5 @@ next-env.d.ts
 !.env.example
 .db-public-key.pem
 .db-public-key.pem
+
+dump.sql
