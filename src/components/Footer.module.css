@@ -1,4 +1,6 @@
+/* Same dark panel as the header */
 .footer {
+  background: var(--color-surface);
   border-top: 1px solid var(--color-border);
   color: var(--color-muted);
   font-size: 0.875rem;
@@ -8,12 +10,34 @@
   max-width: var(--content-width);
   margin: 0 auto;
   padding: var(--space);
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  gap: 0.75rem;
 }
 
+.top,
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Thin divider between the two rows */
+.bottom {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.link,
+.admin {
+  color: var(--color-muted);
+}
+
+.link:hover,
 .admin:hover {
-  color: var(--color-text);
+  color: var(--color-link-bright);
+  text-decoration: underline;
 }
 
 .adminForm {
