@@ -3,7 +3,12 @@ import styles from "./RaceSettings.module.css";
 
 // Shows the race's regulation settings (from the database) and the
 // fixed room settings. Labels are light, values are yellow.
-export default function RaceSettings({ category, tires }) {
+// Without category/tires (e.g. on the Guides page) they show "Varies per race".
+
+export default function RaceSettings({
+  category = "Varies per race",
+  tires = "Varies per race",
+}) {
   const groups = [
     {
       title: "Regulation Settings",
