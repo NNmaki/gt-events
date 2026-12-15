@@ -25,6 +25,7 @@ import { toLocalInput } from "@/lib/dates";
 import EditNameTimeForm from "@/components/EditNameTimeForm";
 import Flag from "@/components/Flag";
 import TournamentTable from "@/components/TournamentTable";
+import TrackName from "@/components/TrackName";
 import BannerManager from "@/components/BannerManager";
 
 async function TournamentContent({ params }) {
@@ -89,7 +90,9 @@ async function TournamentContent({ params }) {
             <li key={event.id}>
               <Link href={`/races/${event.id}`} className={styles.item}>
                 <span className={styles.order}>{event.sort_order}</span>
-                <span className={styles.itemName}>{event.name}</span>
+               <span className={styles.itemName}>
+                  <TrackName name={event.name} />
+                </span>
                 <span className={styles.itemMeta}>
                   {event.category} · {event.tires}
                 </span>

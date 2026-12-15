@@ -6,21 +6,23 @@ import {
   getStandings,
   getChampionshipTournaments,
 } from "@/lib/queries/championships";
+import { getNextEvents, getLastEvents } from "@/lib/queries/events";
+import { getRegisteredParticipants } from "@/lib/queries/participants";
 import { formatDateTime } from "@/lib/format";
 import StatusBadge from "@/components/StatusBadge";
 import StandingsTable from "@/components/StandingsTable";
 import TournamentList from "@/components/TournamentList";
+import RaceList from "@/components/RaceList";
+import PlayerList from "@/components/PlayerList";
 import styles from "./page.module.css";
 
 // Number of drivers shown in the standings preview
 const TOP_COUNT = 5;
+// Number of races shown in each race list
+const RACE_COUNT = 3;
 
-async function HomeContent() {
-  // Data is fetched on every request, not at build time
-  await connection();
-
-  const championship = await getActiveChampionship();
-
+// Ongoing championship, top 5 and the ongoing / next tournament
+async function ChampionshipSection({ championship }) {
   if (!championship) {
     return (
       <p className={styles.empty}>
@@ -74,16 +76,34 @@ async function HomeContent() {
   );
 }
 
-// export default function HomePage() {
-//   return (
-//     <main>
-//       <h1>GT Events</h1>
-//       <Suspense fallback={<p>Loading...</p>}>
-//         <HomeContent />
-//       </Suspense>
-//     </main>
-//   );
-// }
+async function HomeContent() {
+  // Data is fetched on every request, not at build time
+  await connection();
+
+  const [championship, nextRaces, lastRaces, players] = await Promise.all([
+    getActiveChampionship(),
+    getNextEvents(RACE_COUNT),
+    getLastEvents(RACE_COUNT),
+    getRegisteredParticipants(),
+  ]);
+
+  return (
+    <>
+      <ChampionshipSection championship={championship} />
+      <RaceList
+        title="Next races"
+        races={nextRaces}
+        emptyText="No upcoming races."
+      />
+      <RaceList
+        title="Last races"
+        races={lastRaces}
+        emptyText="No finished races yet."
+      />
+      <PlayerList title="Registered drivers" players={players} />
+    </>
+  );
+}
 
 export default function HomePage() {
   return (

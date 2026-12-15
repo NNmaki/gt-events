@@ -54,3 +54,42 @@ export async function getAllEvents() {
   );
   return rows;
 }
+
+
+// Columns shared by the home page race lists
+const RACE_LIST_SELECT = `
+  SELECT we.id, we.name, we.sort_order, we.status, we.scheduled_at,
+         we.category, we.tires,
+         wt.id AS tournament_id, wt.name AS tournament_name,
+         (SELECT p.name
+            FROM event_result er
+            JOIN participant p ON p.id = er.participant_id
+           WHERE er.weekly_event_id = we.id AND er.position = 1) AS winner_name
+  FROM weekly_event we
+  JOIN weekly_tournament wt ON wt.id = we.weekly_tournament_id`;
+
+// The next races: the ongoing one first, then by schedule.
+// Races without a time come last.
+export async function getNextEvents(limit = 3) {
+  const [rows] = await pool.query(
+    `${RACE_LIST_SELECT}
+     WHERE we.status IN ('active', 'planned')
+     ORDER BY (we.status = 'active') DESC,
+              we.scheduled_at IS NULL, we.scheduled_at, we.id
+     LIMIT :limit`,
+    { limit: Number(limit) }
+  );
+  return rows;
+}
+
+// The most recently finished races, latest first
+export async function getLastEvents(limit = 3) {
+  const [rows] = await pool.query(
+    `${RACE_LIST_SELECT}
+     WHERE we.status = 'finished'
+     ORDER BY COALESCE(we.ended_at, we.scheduled_at) DESC, we.id DESC
+     LIMIT :limit`,
+    { limit: Number(limit) }
+  );
+  return rows;
+}

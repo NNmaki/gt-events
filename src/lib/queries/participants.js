@@ -33,3 +33,14 @@ export async function createPendingParticipant({ name, psnName, nationality }) {
     { name, psnName, nationality }
   );
 }
+
+
+// All approved drivers for the public driver list
+export async function getRegisteredParticipants() {
+  const [rows] = await pool.query(
+    `SELECT id, name, psn_name, nationality
+     FROM participant WHERE status = 'approved'
+     ORDER BY name`
+  );
+  return rows;
+}
