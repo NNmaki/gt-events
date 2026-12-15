@@ -15,6 +15,9 @@ import { toLocalInput } from "@/lib/dates";
 // import EditNameTimeForm from "@/components/EditNameTimeForm";
 import EditRaceForm from "@/components/EditRaceForm";
 import Flag from "@/components/Flag";
+import ResultsTable from "@/components/ResultsTable";
+import Image from "next/image";
+import RaceSettings from "@/components/RaceSettings";
 
 
 async function RaceContent({ params }) {
@@ -39,6 +42,7 @@ async function RaceContent({ params }) {
 
   return (
     <>
+
       <p className={styles.breadcrumb}>
         <Link href={`/championships/${event.championship_id}`}>
           {event.championship_name}
@@ -49,67 +53,40 @@ async function RaceContent({ params }) {
         </Link>
       </p>
 
-      <div className={styles.titleRow}>
-        <h1>{event.name}</h1>
+      {/* Title block in the style of the game's results screen */}
+      <header className={styles.raceHeader}>
+        <Image
+          src="/images/fin_gt_events_logo_header.webp"
+          alt=""
+          width={415}
+          height={100}
+          className={styles.raceLogo}
+        />
+        <div className={styles.raceTitle}>
+          <h1>{event.tournament_name}</h1>
+          <p className={styles.track}>{event.name}</p>
+          <p className={styles.meta}>
+            Race {event.sort_order} · {formatDateTime(event.scheduled_at)}
+          </p>
+        </div>
         <StatusBadge status={event.status} />
-      </div>
+      </header>
 
       {session && (
         <StatusButton entity="race" id={event.id} status={event.status} />
       )}
 
-
-      <p className={styles.meta}>
-        Race {event.sort_order} · {formatDateTime(event.scheduled_at)}
-      </p>
-
       <section className={styles.section}>
-        <h2>Regulation Settings</h2>
-        <dl className={styles.regs}>
-          <div>
-            <dt>Category</dt>
-            <dd>{event.category}</dd>
-          </div>
-          <div>
-            <dt>Usable Tires</dt>
-            <dd>{event.tires}</dd>
-          </div>
-        </dl>
+        <h2>Race Settings</h2>
+        <RaceSettings category={event.category} tires={event.tires} />
       </section>
-
 
       <section className={styles.section}>
         <h2>Results</h2>
         {results.length === 0 ? (
           <p className={styles.empty}>No results yet.</p>
         ) : (
-          <div className={styles.tableWrapper}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Pos</th>
-                  <th>Driver</th>
-                  <th>PSN</th>
-                  <th className={styles.num}>Points</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((row) => (
-                  <tr key={row.id}>
-                    <td>{row.position}</td>
-                    <td>               
-                      {row.name}
-                      <Flag code={row.nationality} />
-                    </td>
-                    <td className={styles.muted}>{row.psn_name}</td>
-                    <td className={`${styles.num} ${styles.points}`}>
-                      {row.points}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ResultsTable rows={results} />
         )}
       </section>
 

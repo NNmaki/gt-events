@@ -71,7 +71,7 @@
   font-weight: 700;
 }
 
-.regs {
+/* .regs {
   display: flex;
   gap: 2rem;
   margin: 0;
@@ -87,4 +87,50 @@
 .regs dd {
   margin: 0.15rem 0 0;
   font-weight: 700;
+} */
+
+.raceHeader {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 1rem 0;
+}
+
+.raceLogo {
+  height: 48px;
+  width: auto;
+}
+
+/* Vertical divider between the logo and the titles, as in the game */
+.raceTitle {
+  flex: 1;
+  min-width: 200px;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--color-muted);
+}
+
+.raceTitle h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.track {
+  margin: 0.15rem 0 0;
+  font-size: 1.15rem;
+}
+
+.raceTitle .meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 600px) {
+  .raceLogo {
+    height: 36px;
+  }
+
+  .raceTitle {
+    padding-left: 1rem;
+  }
 }
