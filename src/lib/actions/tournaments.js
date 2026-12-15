@@ -9,6 +9,7 @@ import { parseLocalDate } from "@/lib/dates";
 
 import { isValidTrack } from "@/lib/tracks";
 import { validateRegulation } from "@/lib/regulations";
+import { processBanner } from "@/lib/banner";
 
 // "2026-01-19T18:00" (datetime-local) -> Date in the server's timezone.
 // Returns null for blank input and undefined for an invalid value.
@@ -66,6 +67,9 @@ export async function createTournament(prevState, formData) {
     races.push({ name: names[i], category: categories[i], tires: tires[i], time });
   }
 
+  // Process the optional banner before touching the database
+  const banner = await processBanner(formData.get("banner"));
+  if (banner.error) return { error: banner.error };
 
   let tournamentId;
   const conn = await pool.getConnection();
@@ -112,8 +116,16 @@ export async function createTournament(prevState, formData) {
       tires: races[i].tires,
       }
     );
-
     }
+
+    if (banner.buffer) {
+      await conn.query(
+        `INSERT INTO tournament_banner (weekly_tournament_id, image)
+         VALUES (:tid, :image)`,
+        { tid: tournamentId, image: banner.buffer }
+      );
+    }
+
     await conn.commit();
   } catch (error) {
     await conn.rollback();

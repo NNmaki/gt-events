@@ -24,6 +24,8 @@ import { updateTournament } from "@/lib/actions/tournaments";
 import { toLocalInput } from "@/lib/dates";
 import EditNameTimeForm from "@/components/EditNameTimeForm";
 import Flag from "@/components/Flag";
+import TournamentTable from "@/components/TournamentTable";
+import BannerManager from "@/components/BannerManager";
 
 async function TournamentContent({ params }) {
   // Data is fetched on every request, not at build time
@@ -69,6 +71,16 @@ async function TournamentContent({ params }) {
       )}
       
       <p className={styles.meta}>{formatDateTime(tournament.scheduled_at)}</p>
+
+        {tournament.banner_version && (
+        // A plain img: the file is already optimised when it is uploaded
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`/tournaments/${tournament.id}/banner?v=${tournament.banner_version}`}
+          alt={`${tournament.name} banner`}
+          className={styles.banner}
+        />
+      )}
 
       <section className={styles.section}>
         <h2>Races</h2>
@@ -131,33 +143,12 @@ async function TournamentContent({ params }) {
           <p className={styles.empty}>No results yet.</p>
         ) : (
           <>
-            <div className={styles.tableWrapper}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Pos</th>
-                    <th>Driver</th>
-                    <th className={styles.num}>Race wins</th>
-                    <th className={styles.num}>Points</th>
-                    <th className={styles.num}>Bonus</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {results.map((row) => (
-                    <tr key={row.id}>
-                      <td>{row.position}</td>
-                      <td>                      
-                        {row.name}
-                        <Flag code={row.nationality} />
-                      </td>
-                      <td className={styles.num}>{row.event_wins}</td>
-                      <td className={styles.num}>{row.total_points}</td>
-                      <td className={styles.num}>{row.bonus_points}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+
+
+           <TournamentTable rows={results} />
+
+            
+            
             <p className={styles.note}>
               Points include the participation point. Bonus points go to the
               championship when the tournament is finished.
@@ -204,6 +195,10 @@ async function TournamentContent({ params }) {
             name={tournament.name}
             scheduledAt={toLocalInput(tournament.scheduled_at)}
             timeRequired
+          />
+          <BannerManager
+            tournamentId={tournament.id}
+            hasBanner={Boolean(tournament.banner_version)}
           />
         </section>
       )}

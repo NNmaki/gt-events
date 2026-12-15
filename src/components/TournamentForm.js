@@ -45,6 +45,16 @@ export default function TournamentForm({ championshipId }) {
         />
       </label>
 
+      <label className={styles.label}>
+        Banner (optional, JPEG, PNG or WebP, max 5 MB)
+        <input
+          name="banner"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className={styles.input}
+        />
+      </label>
+
       <fieldset className={styles.fieldset}>
         <legend>
           Races ({MIN_RACES}-{MAX_RACES}), in running order

@@ -1,7 +1,7 @@
 -- Ajettavissa uudelleen: pudottaa ensin vanhat taulut
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS event_result, tournament_result, tournament_entry,
-  weekly_event, weekly_tournament, scoring_rule, championship,
+  weekly_event, tournament_banner, weekly_tournament, scoring_rule, championship,
   participant, admin_user;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -39,6 +39,9 @@ CREATE TABLE scoring_rule (
   PRIMARY KEY (championship_id, scope, position),
   FOREIGN KEY (championship_id) REFERENCES championship(id) ON DELETE CASCADE
 );
+
+
+
 
 CREATE TABLE weekly_tournament (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -93,4 +96,11 @@ CREATE TABLE event_result (
   UNIQUE (weekly_event_id, position),
   FOREIGN KEY (weekly_event_id) REFERENCES weekly_event(id) ON DELETE CASCADE,
   FOREIGN KEY (participant_id)  REFERENCES participant(id)
+);
+
+CREATE TABLE tournament_banner (
+  weekly_tournament_id INT UNSIGNED NOT NULL PRIMARY KEY,
+  image      MEDIUMBLOB NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (weekly_tournament_id) REFERENCES weekly_tournament(id) ON DELETE CASCADE
 );

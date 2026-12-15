@@ -1,51 +1,112 @@
-.wrapper {
-  overflow-x: auto;
+.table {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+  overflow: hidden;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table th,
-.table td {
-  padding: 0.65rem 1rem;
-  text-align: left;
+/* Position | driver + flag | PSN | race wins | tournament wins | points */
+.row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1.4fr) minmax(0, 1fr) 5rem 5.5rem 5rem;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding: 0.35rem 1rem 0.35rem 0.35rem;
   border-bottom: 1px solid var(--color-border);
+  /* Subtle left-to-right fade like the game screen */
+  background: linear-gradient(90deg, var(--color-surface-2), var(--color-surface));
 }
 
-.table th {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-muted);
-}
-
-.table tbody tr:last-child td {
+.row:last-child {
   border-bottom: none;
 }
 
+.head {
+  min-height: 2.5rem;
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Light square with the position, as in the game */
+.position {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  background: var(--color-text);
+  color: var(--color-bg);
+  border-radius: 4px;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.head > span:first-child {
+  text-align: center;
+}
+
+.driver {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Gold name for the leader */
+.leader .name {
+  color: #d4af37;
+}
+
+/* The flag gets its own spot, so drop the default margin */
+.flagCell > span {
+  margin-left: 0;
+}
+
+/* Vertical divider before the PSN column */
+.psn {
+  padding-left: 1rem;
+  border-left: 1px solid var(--color-border);
+  color: var(--color-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.head .psnHead {
+  border-left: none;
+}
+
 .num {
-  text-align: right !important;
+  text-align: right;
 }
 
 .points {
   font-weight: 700;
 }
 
-.muted,
-.country {
-  color: var(--color-muted);
-}
-
-.country {
-  font-size: 0.8rem;
-  margin-left: 0.25rem;
-}
-
 .empty {
   color: var(--color-muted);
+}
+
+/* Small screens: hide PSN and tournament wins so the rest fits */
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 3rem 3.5rem;
+    gap: 0.6rem;
+  }
+
+  .psn,
+  .tourWins {
+    display: none;
+  }
 }

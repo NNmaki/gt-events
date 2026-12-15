@@ -5,7 +5,9 @@ import { TOURNAMENT_RANKING_CTE } from "@/lib/queries/ranking";
 export async function getTournament(id) {
   const [rows] = await pool.query(
     `SELECT wt.id, wt.name, wt.status, wt.scheduled_at, wt.started_at, wt.ended_at,
-            wt.championship_id, c.name AS championship_name
+            wt.championship_id, c.name AS championship_name,
+            (SELECT UNIX_TIMESTAMP(b.updated_at) FROM tournament_banner b
+            WHERE b.weekly_tournament_id = wt.id) AS banner_version
      FROM weekly_tournament wt
      JOIN championship c ON c.id = wt.championship_id
      WHERE wt.id = :id`,
