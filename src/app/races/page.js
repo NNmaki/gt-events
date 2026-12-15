@@ -5,6 +5,7 @@ import { getAllEvents } from "@/lib/queries/events";
 import { formatDateTime } from "@/lib/format";
 import StatusBadge from "@/components/StatusBadge";
 import styles from "./page.module.css";
+import TrackName from "@/components/TrackName"
 
 async function RacesContent() {
   // Data is fetched on every request, not at build time
@@ -25,7 +26,7 @@ async function RacesContent() {
               {formatDateTime(event.scheduled_at)}
             </span>
             <span className={styles.itemName}>
-              {event.name}
+              <TrackName name={event.name} />
               <span className={styles.tournament}>
                 {event.tournament_name} · Race {event.sort_order} · {event.category} · {event.tires}
               </span>

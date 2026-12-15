@@ -18,7 +18,7 @@ import Flag from "@/components/Flag";
 import ResultsTable from "@/components/ResultsTable";
 import Image from "next/image";
 import RaceSettings from "@/components/RaceSettings";
-
+import TrackName from "@/components/TrackName"
 
 async function RaceContent({ params }) {
   // Data is fetched on every request, not at build time
@@ -64,7 +64,9 @@ async function RaceContent({ params }) {
         />
         <div className={styles.raceTitle}>
           <h1>{event.tournament_name}</h1>
-          <p className={styles.track}>{event.name}</p>
+          <p className={styles.track}>
+            <TrackName name={event.name} />
+          </p>
           <p className={styles.meta}>
             Race {event.sort_order} · {formatDateTime(event.scheduled_at)}
           </p>

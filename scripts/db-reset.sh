@@ -6,7 +6,7 @@ set -a; source .env; set +a
 
 run_sql() {
   docker compose exec -T -e MYSQL_PWD="$MYSQL_PASSWORD" db \
-    mysql -u "$MYSQL_USER" "$MYSQL_DATABASE" < "$1"
+    mysql --default-character-set=utf8mb4 -u "$MYSQL_USER" "$MYSQL_DATABASE" < "$1"
 }
 
 run_sql db/schema.sql

@@ -7,3 +7,9 @@
   vertical-align: -0.1em;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
 }
+
+/* Flag in front of text */
+.before {
+  margin-left: 0;
+  margin-right: 0.5rem;
+}

@@ -6,8 +6,9 @@ const regionNames = new Intl.DisplayNames(["en"], {
   fallback: "code",
 });
 
-// Small flag for an ISO 3166-1 alpha-2 country code
-export default function Flag({ code }) {
+// Small flag for an ISO 3166-1 alpha-2 country code.
+// before = put the flag in front of text (margin on the right instead of the left)
+export default function Flag({ code, before = false }) {
   if (!code || !/^[A-Za-z]{2}$/.test(code)) return null;
 
   let name = code;
@@ -19,7 +20,7 @@ export default function Flag({ code }) {
 
   return (
     <span
-      className={`fi fi-${code.toLowerCase()} ${styles.flag}`}
+      className={`fi fi-${code.toLowerCase()} ${styles.flag} ${before ? styles.before : ""}`}
       role="img"
       aria-label={name}
       title={name}
