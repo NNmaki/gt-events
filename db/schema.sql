@@ -1,18 +1,13 @@
--- Ajettavissa uudelleen: pudottaa ensin vanhat taulut
-SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS event_result, tournament_result, tournament_entry,
-  weekly_event, tournament_banner, weekly_tournament, scoring_rule, championship,
-  participant, admin_user;
-SET FOREIGN_KEY_CHECKS = 1;
 
-CREATE TABLE admin_user (
+
+CREATE TABLE IF NOT EXISTS admin_user (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   username      VARCHAR(50)  NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE participant (
+CREATE TABLE IF NOT EXISTS participant (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name        VARCHAR(100) NOT NULL,
   psn_name    VARCHAR(16)  NOT NULL UNIQUE,
@@ -21,7 +16,7 @@ CREATE TABLE participant (
   created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE championship (
+CREATE TABLE IF NOT EXISTS championship (
   id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name                 VARCHAR(100) NOT NULL,
   status               ENUM('planned','active','finished') NOT NULL DEFAULT 'planned',
@@ -31,7 +26,7 @@ CREATE TABLE championship (
   created_at           TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE scoring_rule (
+CREATE TABLE IF NOT EXISTS scoring_rule (
   championship_id INT UNSIGNED NOT NULL,
   scope           ENUM('event','tournament') NOT NULL,
   position        TINYINT UNSIGNED NOT NULL,
@@ -40,10 +35,7 @@ CREATE TABLE scoring_rule (
   FOREIGN KEY (championship_id) REFERENCES championship(id) ON DELETE CASCADE
 );
 
-
-
-
-CREATE TABLE weekly_tournament (
+CREATE TABLE IF NOT EXISTS weekly_tournament (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   championship_id INT UNSIGNED NOT NULL,
   name            VARCHAR(100) NOT NULL,
@@ -55,7 +47,7 @@ CREATE TABLE weekly_tournament (
   FOREIGN KEY (championship_id) REFERENCES championship(id) ON DELETE CASCADE
 );
 
-CREATE TABLE weekly_event (
+CREATE TABLE IF NOT EXISTS weekly_event (
   id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   weekly_tournament_id INT UNSIGNED NOT NULL,
   name                 VARCHAR(100) NOT NULL,
@@ -70,7 +62,7 @@ CREATE TABLE weekly_event (
   FOREIGN KEY (weekly_tournament_id) REFERENCES weekly_tournament(id) ON DELETE CASCADE
 );
 
-CREATE TABLE tournament_entry (
+CREATE TABLE IF NOT EXISTS tournament_entry (
   weekly_tournament_id INT UNSIGNED NOT NULL,
   participant_id       INT UNSIGNED NOT NULL,
   PRIMARY KEY (weekly_tournament_id, participant_id),
@@ -78,17 +70,7 @@ CREATE TABLE tournament_entry (
   FOREIGN KEY (participant_id)       REFERENCES participant(id)
 );
 
--- CREATE TABLE tournament_result (
---   weekly_tournament_id INT UNSIGNED NOT NULL,
---   participant_id       INT UNSIGNED NOT NULL,
---   position             TINYINT UNSIGNED NOT NULL,
---   PRIMARY KEY (weekly_tournament_id, participant_id),
---   UNIQUE (weekly_tournament_id, position),
---   FOREIGN KEY (weekly_tournament_id) REFERENCES weekly_tournament(id) ON DELETE CASCADE,
---   FOREIGN KEY (participant_id)       REFERENCES participant(id)
--- );
-
-CREATE TABLE event_result (
+CREATE TABLE IF NOT EXISTS event_result (
   weekly_event_id INT UNSIGNED NOT NULL,
   participant_id  INT UNSIGNED NOT NULL,
   position        TINYINT UNSIGNED NOT NULL,
@@ -98,9 +80,32 @@ CREATE TABLE event_result (
   FOREIGN KEY (participant_id)  REFERENCES participant(id)
 );
 
-CREATE TABLE tournament_banner (
+CREATE TABLE IF NOT EXISTS tournament_banner (
   weekly_tournament_id INT UNSIGNED NOT NULL PRIMARY KEY,
   image      MEDIUMBLOB NOT NULL,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (weekly_tournament_id) REFERENCES weekly_tournament(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS subscriber (
+  id                        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email                     VARCHAR(254) NOT NULL UNIQUE,
+  status                    ENUM('pending','confirmed','unsubscribed') NOT NULL DEFAULT 'pending',
+  confirm_token             CHAR(64) NULL,
+  unsubscribe_token         CHAR(64) NOT NULL UNIQUE,
+  last_confirmation_sent_at DATETIME NULL,
+  confirmed_at              DATETIME NULL,
+  unsubscribed_at           DATETIME NULL,
+  created_at                TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Who has received the summary email of which tournament
+CREATE TABLE IF NOT EXISTS summary_delivery (
+  weekly_tournament_id INT UNSIGNED NOT NULL,
+  subscriber_id        INT UNSIGNED NOT NULL,
+  sent_at              TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (weekly_tournament_id, subscriber_id),
+  FOREIGN KEY (weekly_tournament_id) REFERENCES weekly_tournament(id) ON DELETE CASCADE,
+  FOREIGN KEY (subscriber_id)        REFERENCES subscriber(id) ON DELETE CASCADE
+);
+

@@ -27,6 +27,8 @@ import Flag from "@/components/Flag";
 import TournamentTable from "@/components/TournamentTable";
 import TrackName from "@/components/TrackName";
 import BannerManager from "@/components/BannerManager";
+import { getSummaryStats } from "@/lib/queries/subscribers";
+import SummaryManager from "@/components/SummaryManager";
 
 async function TournamentContent({ params }) {
   // Data is fetched on every request, not at build time
@@ -49,6 +51,11 @@ async function TournamentContent({ params }) {
   ]);
 
   const candidates = session ? await getEntryCandidates(tournamentId) : [];
+
+  const summaryStats =
+    session && tournament.status === "finished"
+      ? await getSummaryStats(tournamentId)
+      : null;
 
   return (
     <>
@@ -107,37 +114,6 @@ async function TournamentContent({ params }) {
           ))}
         </ul>
       </section>
-
-      {/* <section className={styles.section}>
-        <h2>Tournament result</h2>
-        {results.length === 0 ? (
-          <p className={styles.empty}>No results yet.</p>
-        ) : (
-          <div className={styles.tableWrapper}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Pos</th>
-                  <th>Driver</th>
-                  <th className={styles.num}>Points</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((row) => (
-                  <tr key={row.id}>
-                    <td>{row.position}</td>
-                    <td>
-                      {row.name}{" "}
-                      <span className={styles.muted}>{row.nationality}</span>
-                    </td>
-                    <td className={styles.num}>{row.points}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section> */}
 
 
             <section className={styles.section}>
@@ -214,6 +190,17 @@ async function TournamentContent({ params }) {
             tournamentId={tournament.id}
             tournamentStatus={tournament.status}
             events={events}
+          />
+        </section>
+      )}
+
+      {session && summaryStats && (
+        <section className={styles.section}>
+          <h2>Result email</h2>
+          <SummaryManager
+            tournamentId={tournament.id}
+            delivered={summaryStats.delivered}
+            confirmed={summaryStats.confirmed}
           />
         </section>
       )}

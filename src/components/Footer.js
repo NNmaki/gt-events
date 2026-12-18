@@ -12,6 +12,9 @@ export default function Footer() {
           <Link href="/register" className={styles.link}>
             Register as a driver
           </Link>
+          <Link href="/subscribe" className={styles.link}>
+            Subscribe to results
+          </Link>
           {/* Small admin entry point, not part of the main navigation */}
           <Suspense
             fallback={
