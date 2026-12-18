@@ -60,10 +60,12 @@ export async function sendTournamentSummary(tournamentId, { resendAll = false } 
         try {
           const mail = renderSummary(data, unsubscribeUrl);
           
-          // Vaihe A: vain tekstiversio, ei otsaketta. Vaihda rivi
-          // await sendMail({ to: subscriber.email, ...mail, unsubscribeUrl });
+        
+        await sendMail({ to: subscriber.email, ...mail, unsubscribeUrl });
 
-          await sendMail({ to: subscriber.email, subject: mail.subject, text: mail.text });
+          // await sendMail({ to: subscriber.email, subject: mail.subject, text: mail.text });
+
+          
 
 
           // Only a successful send is recorded, so failures can be retried
