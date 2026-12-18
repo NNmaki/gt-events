@@ -61,11 +61,11 @@ export async function sendTournamentSummary(tournamentId, { resendAll = false } 
           const mail = renderSummary(data, unsubscribeUrl);
           
         
-        await sendMail({ to: subscriber.email, ...mail, unsubscribeUrl });
+        // await sendMail({ to: subscriber.email, ...mail, unsubscribeUrl });
 
           // await sendMail({ to: subscriber.email, subject: mail.subject, text: mail.text });
 
-          
+        await sendMail({ to: subscriber.email, subject: mail.subject, text: mail.text, html: mail.html });
 
 
           // Only a successful send is recorded, so failures can be retried
